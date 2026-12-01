@@ -16,6 +16,8 @@ namespace Credfeto.ChangeLog.Tests;
 
 public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDisposable
 {
+    private static readonly Encoding FixtureEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
     private readonly ServiceProvider _serviceProvider;
     private readonly IChangeLogChecker _checker;
     private readonly ChangeLogLanguage _language;
@@ -162,7 +164,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
         {
             // Add a second commit that changes a different file (not the changelog)
             string readmePath = Path.Combine(this.TempFolder, "README.md");
-            await File.WriteAllTextAsync(readmePath, "# Updated README", Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(readmePath, "# Updated README", FixtureEncoding, cancellationToken);
             Commands.Stage(repo, readmePath);
             Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
             repo.Commit("Add README", author, author);
@@ -208,7 +210,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
                 ## [0.0.0] - Project created
                 """;
 
-            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
             repo.Commit("Add unreleased item", author, author);
@@ -261,7 +263,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
             await File.WriteAllTextAsync(
                 changeLogPath,
                 UPDATED_CHANGE_LOG_RELEASE_MODIFIED,
-                Encoding.UTF8,
+                FixtureEncoding,
                 cancellationToken
             );
             Commands.Stage(repo, changeLogPath);
@@ -311,7 +313,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
             await File.WriteAllTextAsync(
                 changeLogPath,
                 UPDATED_CHANGE_LOG_ITEM_REMOVED,
-                Encoding.UTF8,
+                FixtureEncoding,
                 cancellationToken
             );
             Commands.Stage(repo, changeLogPath);
@@ -445,7 +447,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
                 ## [0.0.0] - Project created
                 """;
 
-            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
             repo.Commit("Modify line immediately before release header", author, author);
@@ -491,7 +493,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
                 ## [0.0.0] - Project created
                 """;
 
-            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
             repo.Commit("Modify release header line", author, author);
@@ -537,7 +539,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
                 ## [0.0.0] - Project created
                 """;
 
-            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
             repo.Commit("Delete line immediately after release header", author, author);
@@ -661,7 +663,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
 
         Directory.CreateDirectory(this.TempFolder);
         string readmePath = Path.Combine(this.TempFolder, "README.md");
-        await File.WriteAllTextAsync(readmePath, "# Readme", Encoding.UTF8, cancellationToken);
+        await File.WriteAllTextAsync(readmePath, "# Readme", FixtureEncoding, cancellationToken);
 
         string changeLogPath = Path.Combine(this.TempFolder, "CHANGELOG.md");
 
@@ -674,7 +676,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
             repo.Branches.Add("origin/main", initialCommit);
 
             // The whole file is new on this branch, so the diff covers the released section too
-            await File.WriteAllTextAsync(changeLogPath, CHANGE_LOG_WITH_RELEASES, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, CHANGE_LOG_WITH_RELEASES, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             repo.Commit("Add changelog", author, author);
         }
@@ -700,7 +702,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
         string docsFolder = Path.Combine(this.TempFolder, "docs");
         Directory.CreateDirectory(docsFolder);
         string changeLogPath = Path.Combine(docsFolder, "CHANGELOG.md");
-        await File.WriteAllTextAsync(changeLogPath, CHANGE_LOG_WITH_RELEASES, Encoding.UTF8, cancellationToken);
+        await File.WriteAllTextAsync(changeLogPath, CHANGE_LOG_WITH_RELEASES, FixtureEncoding, cancellationToken);
 
         using (Repository repo = new(Repository.Init(this.TempFolder)))
         {
@@ -726,7 +728,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
                 ## [0.0.0] - Project created
                 """;
 
-            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+            await File.WriteAllTextAsync(changeLogPath, UPDATED_CHANGE_LOG, FixtureEncoding, cancellationToken);
             Commands.Stage(repo, changeLogPath);
             repo.Commit("Add unreleased item", author, author);
         }
@@ -995,7 +997,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
         string featureBranchName = repo.Head.FriendlyName;
         Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
 
-        await File.WriteAllTextAsync(changeLogPath, featureBranchChangeLog, Encoding.UTF8, cancellationToken);
+        await File.WriteAllTextAsync(changeLogPath, featureBranchChangeLog, FixtureEncoding, cancellationToken);
         Commands.Stage(repo, changeLogPath);
         repo.Commit(featureBranchCommitMessage, author, author);
 
@@ -1020,7 +1022,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
 
             ## [0.0.0] - Project created
             """;
-        await File.WriteAllTextAsync(changeLogPath, MAIN_RELEASE_CUT_CHANGE_LOG, Encoding.UTF8, cancellationToken);
+        await File.WriteAllTextAsync(changeLogPath, MAIN_RELEASE_CUT_CHANGE_LOG, FixtureEncoding, cancellationToken);
         Commands.Stage(repo, changeLogPath);
         repo.Commit("Cut release 1.1.0 on main", author, author);
 
@@ -1036,7 +1038,7 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
     {
         Directory.CreateDirectory(tempDir);
         string changeLogPath = Path.Combine(tempDir, "CHANGELOG.md");
-        await File.WriteAllTextAsync(changeLogPath, changeLogContent, Encoding.UTF8, cancellationToken);
+        await File.WriteAllTextAsync(changeLogPath, changeLogContent, FixtureEncoding, cancellationToken);
 
         string repoPath = Repository.Init(tempDir);
 

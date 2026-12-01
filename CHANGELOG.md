@@ -13,6 +13,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Added
 ### Fixed
 - ServerHost now restores Console.Out when RunAsync finishes - #426
+- Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
 ### Changed
 ### Deprecated
 ### Removed
