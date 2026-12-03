@@ -134,6 +134,26 @@ public sealed class ChangeLogEntryToolTests : ToolTestBase
         Assert.Equal(expected: before, actual: await this.ReadChangeLogAsync());
     }
 
+    [Theory]
+    [InlineData("Fixed — thing", "U+2014 EM DASH at column 7 (replace it with '-')")]
+    [InlineData("Fixed‮thing", "U+202E RIGHT-TO-LEFT OVERRIDE at column 6 (remove it)")]
+    public async Task AddAnEntryWithAProhibitedCharacterIsAnErrorAndLeavesTheFileUnchangedAsync(
+        string message,
+        string description
+    )
+    {
+        await this.CreateChangeLogAsync(this.ChangeLogPath);
+        string before = await this.ReadChangeLogAsync();
+
+        string text = await this.CallFailingAsync(
+            name: "changelog_add",
+            arguments: [Text("type", "Added"), Text("message", message)]
+        );
+
+        Assert.Contains(expectedSubstring: description, actualString: text, comparisonType: StringComparison.Ordinal);
+        Assert.Equal(expected: before, actual: await this.ReadChangeLogAsync());
+    }
+
     [Fact]
     public void AddDescriptionsStateTheLimit()
     {

@@ -99,6 +99,7 @@ public abstract class ChangeLogTool : McpServerTool
             is ToolArgumentException
                 or ChangeLogPathException
                 or ChangeLogEntryTooLongException
+                or ChangeLogEntryProhibitedCharacterException
                 or BranchMissingException
                 or EmptyChangeLogException
                 or InvalidChangeLogException

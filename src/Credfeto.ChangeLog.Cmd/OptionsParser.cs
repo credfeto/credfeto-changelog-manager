@@ -59,7 +59,7 @@ public static class OptionsParser
             isCommand: false,
             helpText: string.Create(
                 provider: CultureInfo.InvariantCulture,
-                $"The message to add or remove. An added message must be one line, at most {ChangeLogLimits.MaxEntryLength} characters"
+                $"The message to add or remove. An added message must be one line, at most {ChangeLogLimits.MaxEntryLength} characters, in plain ASCII punctuation and spacing"
             ),
             apply: static (o, v) => o with { Message = v }
         ),

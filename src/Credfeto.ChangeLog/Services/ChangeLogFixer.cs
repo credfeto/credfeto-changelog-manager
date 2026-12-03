@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Constants;
 using Credfeto.ChangeLog.Extensions;
+using Credfeto.ChangeLog.Helpers;
 using Credfeto.ChangeLog.Models;
 using ZLinq;
 
@@ -40,7 +41,8 @@ public sealed class ChangeLogFixer : IChangeLogFixer
     public static ChangeLogDocument Fix(ChangeLogDocument document, ChangeLogLanguage language)
     {
         ChangeLogDocument ensured = ChangeLogUpdater.EnsureUnreleasedSections(document: document, language: language);
-        ChangeLogDocument withPreamble = EnsurePreamble(ensured);
+        ChangeLogDocument withPlainCharacters = ReplaceFixableCharacters(ensured);
+        ChangeLogDocument withPreamble = EnsurePreamble(withPlainCharacters);
         ChangeLogDocument withoutBlankHeadingLines = RemoveBlankLinesAfterHeadings(withPreamble);
         return EnsureBlankLineBeforeTrailerComment(withoutBlankHeadingLines);
     }
@@ -96,6 +98,66 @@ public sealed class ChangeLogFixer : IChangeLogFixer
         }
 
         return -1;
+    }
+
+    // Covers the same lines as the lint rule, released sections included. Invisible and bidi
+    // characters have no replacement, so they stay and lint keeps reporting them.
+    private static ChangeLogDocument ReplaceFixableCharacters(ChangeLogDocument document)
+    {
+        return document with
+        {
+            Unreleased = document.Unreleased is not null
+                ? document.Unreleased with
+                {
+                    Sections = ReplaceFixableCharacters(document.Unreleased.Sections),
+                }
+                : null,
+            Releases = ReplaceFixableCharacters(document.Releases),
+        };
+    }
+
+    private static ImmutableArray<ChangeLogRelease> ReplaceFixableCharacters(
+        in ImmutableArray<ChangeLogRelease> releases
+    )
+    {
+        ImmutableArray<ChangeLogRelease>.Builder builder = ImmutableArray.CreateBuilder<ChangeLogRelease>(
+            releases.Length
+        );
+
+        foreach (ChangeLogRelease release in releases)
+        {
+            builder.Add(release with { Sections = ReplaceFixableCharacters(release.Sections) });
+        }
+
+        return builder.MoveToImmutable();
+    }
+
+    private static ImmutableArray<ChangeLogSection> ReplaceFixableCharacters(
+        in ImmutableArray<ChangeLogSection> sections
+    )
+    {
+        ImmutableArray<ChangeLogSection>.Builder builder = ImmutableArray.CreateBuilder<ChangeLogSection>(
+            sections.Length
+        );
+
+        foreach (ChangeLogSection section in sections)
+        {
+            builder.Add(section with { Entries = ReplaceFixableCharacters(section.Entries) });
+        }
+
+        return builder.MoveToImmutable();
+    }
+
+    private static ImmutableArray<string> ReplaceFixableCharacters(in ImmutableArray<string> entries)
+    {
+        ImmutableArray<string>.Builder builder = ImmutableArray.CreateBuilder<string>(entries.Length);
+
+        foreach (string entry in entries)
+        {
+            builder.Add(ProhibitedCharacters.ReplaceFixable(entry));
+        }
+
+        return builder.MoveToImmutable();
     }
 
     private static ChangeLogDocument RemoveBlankLinesAfterHeadings(ChangeLogDocument document)

@@ -31,7 +31,7 @@ public static class ToolProperties
         Name: "message",
         Description: string.Create(
             provider: CultureInfo.InvariantCulture,
-            $"The text of the entry: one line, at most {ChangeLogLimits.MaxEntryLength} characters. A longer entry is rejected."
+            $"The text of the entry: one line, at most {ChangeLogLimits.MaxEntryLength} characters, in plain ASCII punctuation and spacing. A longer entry, or one with a typographic dash, curly quote, ellipsis, non-ASCII space, or invisible, bidi or control character, is rejected."
         ),
         Required: true
     );

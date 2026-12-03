@@ -76,6 +76,10 @@
       <ToolPackageRuntimeIdentifiersToPack Include="$(ToolPackageRuntimeIdentifiers)" />
     </ItemGroup>
   </Target>
+  <!-- A no-build pack passes NoBuild=true down to every RID inner pack, but only the host RID is ever built beforehand, so the 'any' inner pack builds its own output before PackTool's publish dependency copies it -->
+  <Target Name="_BuildAnyToolPackageForNoBuildPack" AfterTargets="SetPackToolProperties" Condition="'$(RuntimeIdentifier)' == 'any' AND '$(NoBuild)' == 'true' AND '$(CreateRidSpecificToolPackages)' == 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build" Properties="NoBuild=false" />
+  </Target>
   <!-- The pointer package names every RID in ToolPackageRuntimeIdentifiers; installs fail on any RID whose package was not built alongside it -->
   <Target Name="_VerifyToolRidPackagesBuilt" AfterTargets="Pack" Condition="'$(RuntimeIdentifier)' == '' AND '$(CreateRidSpecificToolPackages)' == 'true'">
     <PropertyGroup>

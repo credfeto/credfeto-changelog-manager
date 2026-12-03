@@ -530,7 +530,12 @@ public static class Program
 
             return SUCCESS;
         }
-        catch (Exception exception) when (exception is InvalidOptionsException or ChangeLogEntryTooLongException)
+        catch (Exception exception)
+            when (exception
+                    is InvalidOptionsException
+                        or ChangeLogEntryTooLongException
+                        or ChangeLogEntryProhibitedCharacterException
+            )
         {
             Console.WriteLine($"ERROR: {exception.Message}");
 

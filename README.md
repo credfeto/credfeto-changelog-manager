@@ -67,6 +67,8 @@ Note the value of the `--add` parameter matches exactly the heading section in t
 
 The message must be one line, at most 100 characters, not counting surrounding whitespace. A longer message is rejected with an error giving its length, and the changelog is left unchanged.
 
+The message must also use plain ASCII punctuation and spacing. A message containing a prohibited character (see [Prohibited characters](#prohibited-characters)) is rejected with an error naming each one by code point, column and replacement, and the changelog is left unchanged.
+
 ```shell
 dotnet changelog --changelog CHANGELOG.md --add Added --message "Change description"
 ```
@@ -172,6 +174,27 @@ Notes:
 - `--lint` exits with a non-zero exit code if any errors are found.
 - `--fix` rewrites the changelog to correct ordering and missing sections in `[Unreleased]`; it then re-lints to confirm the file is valid.
 - Any entry, in any section, longer than 100 characters (not counting the leading "- " bullet or surrounding whitespace) is an error, reported with its line number and length. `--fix` never shortens an entry, so reword it by hand.
+- Any entry, in any section, containing a prohibited character is an error, reported once per character with its line number, column, code point, name and the ASCII replacement to use. The message names the character by code point and never prints it.
+
+#### Prohibited characters
+
+These characters look like ASCII punctuation or spacing, or are invisible, so an entry containing them can read differently from what it contains.
+
+| Code points                                                          | Name                                                     | Replacement                    |
+|----------------------------------------------------------------------|----------------------------------------------------------|--------------------------------|
+| U+2010 - U+2015, U+2212                                              | Hyphens, dashes and minus sign                           | `-`                            |
+| U+2018 - U+201B, U+2032                                              | Single quotation marks and prime                         | `'`                            |
+| U+201C - U+201F, U+2033                                              | Double quotation marks and double prime                  | `"`                            |
+| U+2026                                                               | Horizontal ellipsis                                      | `...`                          |
+| U+00A0, U+2000 - U+200A, U+202F, U+205F, U+3000                      | Non-ASCII spaces                                         | a space                        |
+| U+200B - U+200D, U+2060, U+FEFF                                      | Zero-width characters                                    | none: remove it                |
+| U+202A - U+202E, U+2066 - U+2069                                     | Bidirectional controls                                   | none: remove it                |
+| Any other control (Cc) or format (Cf) character except tab, CR, LF   | Control and format characters                            | none: remove it                |
+
+- `--fix` replaces each character that has a replacement. It leaves zero-width, bidirectional, control and format characters in place, so lint keeps failing until the entry is reworded by hand.
+- A replacement can make an entry longer, for example an ellipsis becomes three characters, so a fixed entry can then fail the 100 character limit.
+- A byte order mark (U+FEFF) at the very start of the file is allowed; one anywhere inside an entry is an error.
+- Only entries are checked: headings, the header text, the comment blocks and links are not.
 
 ### Check insert position of changes are all in [Unreleased] section
 
@@ -261,6 +284,7 @@ If there is no such folder, the server still starts, but every tool returns an e
 
 Notes:
 
+- `changelog_add` rejects an entry containing a [prohibited character](#prohibited-characters) without writing, and `changelog_lint` reports and fixes them as `--lint` does.
 - Every tool takes an optional `changelog` parameter. A relative path is resolved against `CHANGELOG_MCP_REPO_ROOT` when it is set, otherwise against the folder the server was started in.
 - When `changelog` is omitted and `CHANGELOG_MCP_REPO_ROOT` is set, only `CHANGELOG.md` at that root is used; pass `changelog` for a changelog anywhere else.
   When `CHANGELOG_MCP_REPO_ROOT` is not set, the changelog is searched for in the current git repo, as the command line tool does.

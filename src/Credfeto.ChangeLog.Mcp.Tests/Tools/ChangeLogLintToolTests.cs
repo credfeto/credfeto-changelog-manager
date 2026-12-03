@@ -89,6 +89,60 @@ public sealed class ChangeLogLintToolTests : ToolTestBase
         );
     }
 
+    [Fact]
+    public async Task AProhibitedCharacterIsReportedAsync()
+    {
+        int lineNumber = await this.WriteChangeLogWithAddedEntryAsync("- Fixed — thing");
+
+        string text = await this.CallSuccessfullyAsync(name: "changelog_lint", arguments: [Flag("fix", value: false)]);
+
+        Assert.False(condition: Property(json: text, name: "valid").GetBoolean(), userMessage: text);
+        JsonElement error = Assert.Single(Property(json: text, name: "errors").EnumerateArray());
+        Assert.Equal(expected: lineNumber, actual: error.GetProperty("lineNumber").GetInt32());
+        Assert.Contains(
+            expectedSubstring: "U+2014 EM DASH at column 9 (replace it with '-')",
+            actualString: error.GetProperty("message").GetString(),
+            comparisonType: StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public async Task FixReplacesAProhibitedCharacterThatHasAnAsciiEquivalentAsync()
+    {
+        await this.WriteChangeLogWithAddedEntryAsync("- Fixed — “thing”");
+
+        string text = await this.CallSuccessfullyAsync(name: "changelog_lint", arguments: [Flag("fix", value: true)]);
+
+        Assert.True(condition: Property(json: text, name: "valid").GetBoolean(), userMessage: text);
+        Assert.Contains(
+            expectedSubstring: "- Fixed - \"thing\"",
+            actualString: await this.ReadChangeLogAsync(),
+            comparisonType: StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public async Task FixLeavesAnInvisibleCharacterReportedAsync()
+    {
+        const string entry = "- Fixed​thing";
+        await this.WriteChangeLogWithAddedEntryAsync(entry);
+
+        string text = await this.CallSuccessfullyAsync(name: "changelog_lint", arguments: [Flag("fix", value: true)]);
+
+        Assert.False(condition: Property(json: text, name: "valid").GetBoolean(), userMessage: text);
+        JsonElement error = Assert.Single(Property(json: text, name: "errors").EnumerateArray());
+        Assert.Contains(
+            expectedSubstring: "U+200B ZERO WIDTH SPACE at column 8 (remove it)",
+            actualString: error.GetProperty("message").GetString(),
+            comparisonType: StringComparison.Ordinal
+        );
+        Assert.Contains(
+            expectedSubstring: entry,
+            actualString: await this.ReadChangeLogAsync(),
+            comparisonType: StringComparison.Ordinal
+        );
+    }
+
     // Puts the entry straight under the template's '### Added' heading and returns its line number
     private async Task<int> WriteChangeLogWithAddedEntryAsync(string entry)
     {
