@@ -11,7 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- Lint rejects dashes, smart quotes, invisible and bidi characters in entries - #444
+- Changelog lint, fix, add and insert reject or replace dashes, smart quotes, hidden characters - #444
 ### Fixed
 - ServerHost now restores Console.Out when RunAsync finishes - #426
 - Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
