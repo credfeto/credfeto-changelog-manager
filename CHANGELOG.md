@@ -16,6 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - ServerHost now restores Console.Out when RunAsync finishes - #426
 - Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
 ### Changed
+- Mcp project targets linux-x64 only so restore skips other platforms' runtime packs
 ### Deprecated
 ### Removed
 ### Deployment Changes
