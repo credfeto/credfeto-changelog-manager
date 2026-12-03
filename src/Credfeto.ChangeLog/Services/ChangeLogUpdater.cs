@@ -56,7 +56,7 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
     )
     {
         // Checked before the file is loaded (or created), so a rejected entry leaves the file untouched
-        EnsureEntryWithinLimit(message);
+        EnsureEntryAllowed(message);
 
         ChangeLogDocument document = await this.LoadOrCreateAsync(
             changeLogFileName: changeLogFileName,
@@ -155,7 +155,7 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
 
     public static ChangeLogDocument AddEntry(ChangeLogDocument document, string type, string message)
     {
-        EnsureEntryWithinLimit(message);
+        EnsureEntryAllowed(message);
 
         ChangeLogUnreleased unreleased = RequireUnreleased(document);
         ChangeLogSection section = RequireSection(unreleased: unreleased, type: type);
@@ -170,13 +170,21 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
         return ReplaceSection(document: document, unreleased: unreleased, updated: updated);
     }
 
-    private static void EnsureEntryWithinLimit(string message)
+    // Applies the same entry rules as lint, so an entry that is added always passes lint.
+    private static void EnsureEntryAllowed(string message)
     {
         int length = EntryLength.OfMessage(message);
 
         if (EntryLength.IsTooLong(length))
         {
             Throws.EntryTooLong(length);
+        }
+
+        ImmutableArray<ProhibitedCharacterOccurrence> prohibited = ProhibitedCharacters.Find(message);
+
+        if (!prohibited.IsEmpty)
+        {
+            Throws.EntryContainsProhibitedCharacters(ProhibitedCharacters.DescribeAll(prohibited));
         }
     }
 

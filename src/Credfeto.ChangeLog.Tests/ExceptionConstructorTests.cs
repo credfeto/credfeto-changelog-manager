@@ -222,4 +222,31 @@ public sealed class ExceptionConstructorTests : TestBase
         Assert.Equal(expected: message, actual: ex.Message);
         Assert.Same(expected: inner, actual: ex.InnerException);
     }
+
+    // ─── ChangeLogEntryProhibitedCharacterException ───────────────────────────────
+
+    [Fact]
+    public void ChangeLogEntryProhibitedCharacterExceptionDefaultConstructorHasDefaultMessage()
+    {
+        ChangeLogEntryProhibitedCharacterException ex = new();
+        Assert.Equal(expected: "Changelog entry contains a prohibited character.", actual: ex.Message);
+    }
+
+    [Fact]
+    public void ChangeLogEntryProhibitedCharacterExceptionWithMessageStoresMessage()
+    {
+        const string message = "Custom prohibited character message";
+        ChangeLogEntryProhibitedCharacterException ex = new(message);
+        Assert.Equal(expected: message, actual: ex.Message);
+    }
+
+    [Fact]
+    public void ChangeLogEntryProhibitedCharacterExceptionWithMessageAndInnerExceptionStoresBoth()
+    {
+        const string message = "Custom prohibited character message";
+        InvalidOperationException inner = new("inner");
+        ChangeLogEntryProhibitedCharacterException ex = new(message, inner);
+        Assert.Equal(expected: message, actual: ex.Message);
+        Assert.Same(expected: inner, actual: ex.InnerException);
+    }
 }

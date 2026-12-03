@@ -70,4 +70,12 @@ public static class Throws
             )
         );
     }
+
+    [DoesNotReturn]
+    public static void EntryContainsProhibitedCharacters(string descriptions)
+    {
+        throw new ChangeLogEntryProhibitedCharacterException(
+            $"Changelog entry contains {descriptions}. Write the entry in plain ASCII punctuation and spacing."
+        );
+    }
 }

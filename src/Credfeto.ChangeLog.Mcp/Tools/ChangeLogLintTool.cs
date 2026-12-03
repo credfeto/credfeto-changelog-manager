@@ -21,7 +21,7 @@ public sealed class ChangeLogLintTool : ChangeLogTool
             title: "Lint changelog",
             description: string.Create(
                 provider: CultureInfo.InvariantCulture,
-                $"Checks the changelog for formatting problems and for entries longer than {ChangeLogLimits.MaxEntryLength} characters, optionally fixing the formatting first. Fixing never shortens an entry."
+                $"Checks the changelog for formatting problems, for entries longer than {ChangeLogLimits.MaxEntryLength} characters and for entries containing prohibited characters (typographic dashes, curly quotes, ellipsis, non-ASCII spaces, and invisible, bidi or control characters), optionally fixing the formatting first. Fixing never shortens an entry; it replaces prohibited characters that have a plain ASCII equivalent and leaves invisible, bidi and control characters to be removed by hand."
             ),
             specificSchema: [ToolProperties.Fix],
             readOnly: false

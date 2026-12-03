@@ -17,7 +17,7 @@ public sealed class ChangeLogAddTool : ChangeLogEntryTool
             title: "Add changelog entry",
             description: string.Create(
                 provider: CultureInfo.InvariantCulture,
-                $"Adds an entry to a section of the [Unreleased] section of the changelog. The entry must be one line, at most {ChangeLogLimits.MaxEntryLength} characters: a longer one is rejected and the file is left unchanged. Adding an entry that is already present changes nothing."
+                $"Adds an entry to a section of the [Unreleased] section of the changelog. The entry must be one line, at most {ChangeLogLimits.MaxEntryLength} characters, using plain ASCII punctuation and spacing (no typographic dashes, curly quotes, ellipsis, non-ASCII spaces, or invisible, bidi or control characters): any other entry is rejected and the file is left unchanged. Adding an entry that is already present changes nothing."
             ),
             message: ToolProperties.AddMessage
         )

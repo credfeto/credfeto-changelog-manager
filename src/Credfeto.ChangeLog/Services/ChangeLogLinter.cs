@@ -43,46 +43,67 @@ public sealed class ChangeLogLinter : IChangeLogLinter
         CheckVersionHeaders(releases: document.Releases, errors: errors);
         CheckReleaseDates(releases: document.Releases, errors: errors, language: language);
         CheckBlankLinesBeforeReleaseHeadings(releases: document.Releases, errors: errors);
-        CheckEntryLengths(document: document, errors: errors);
+        CheckEntries(document: document, errors: errors);
         return errors;
     }
 
     // Applies to every section, released or not: --fix never shortens an entry, since rewording
     // one needs a human or an agent, so an over-long entry keeps failing until it is reworded.
-    private static void CheckEntryLengths(ChangeLogDocument document, List<LintError> errors)
+    // --fix does replace a prohibited character that has a plain ASCII equivalent, but leaves an
+    // invisible or bidi character for a person to remove, so that one keeps failing too.
+    private static void CheckEntries(ChangeLogDocument document, List<LintError> errors)
     {
         if (document.Unreleased is not null)
         {
-            CheckSectionEntryLengths(sections: document.Unreleased.Sections, errors: errors);
+            CheckSectionEntries(sections: document.Unreleased.Sections, errors: errors);
         }
 
         foreach (ChangeLogRelease release in document.Releases)
         {
-            CheckSectionEntryLengths(sections: release.Sections, errors: errors);
+            CheckSectionEntries(sections: release.Sections, errors: errors);
         }
     }
 
-    private static void CheckSectionEntryLengths(in ImmutableArray<ChangeLogSection> sections, List<LintError> errors)
+    private static void CheckSectionEntries(in ImmutableArray<ChangeLogSection> sections, List<LintError> errors)
     {
         foreach (ChangeLogSection section in sections)
         {
-            CheckEntryLengths(section: section, errors: errors);
+            CheckEntries(section: section, errors: errors);
         }
     }
 
     // A section's entries are every line after its heading, blank ones included, so an entry's
     // line number follows from its index.
-    private static void CheckEntryLengths(ChangeLogSection section, List<LintError> errors)
+    private static void CheckEntries(ChangeLogSection section, List<LintError> errors)
     {
         for (int i = 0; i < section.Entries.Length; i++)
         {
-            int length = EntryLength.OfLine(section.Entries[i]);
+            string entry = section.Entries[i];
+            int lineNumber = section.LineNumber + 1 + i;
+            int length = EntryLength.OfLine(entry);
 
             if (EntryLength.IsTooLong(length))
             {
-                errors.Add(EntryTooLongError(lineNumber: section.LineNumber + 1 + i, section: section, length: length));
+                errors.Add(EntryTooLongError(lineNumber: lineNumber, section: section, length: length));
+            }
+
+            foreach (ProhibitedCharacterOccurrence occurrence in ProhibitedCharacters.Find(entry))
+            {
+                errors.Add(ProhibitedCharacterError(lineNumber: lineNumber, section: section, occurrence: occurrence));
             }
         }
+    }
+
+    private static LintError ProhibitedCharacterError(
+        int lineNumber,
+        ChangeLogSection section,
+        ProhibitedCharacterOccurrence occurrence
+    )
+    {
+        return new(
+            LineNumber: lineNumber,
+            Message: $"Entry in '### {section.Name}' contains {ProhibitedCharacters.Describe(occurrence)}"
+        );
     }
 
     private static LintError EntryTooLongError(int lineNumber, ChangeLogSection section, int length)
