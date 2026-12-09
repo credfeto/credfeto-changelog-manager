@@ -17,6 +17,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
 ### Changed
 - Mcp project targets linux-x64 only so restore skips other platforms' runtime packs
+- SDK - Updated DotNet SDK to 11.0.101
 ### Deprecated
 ### Removed
 ### Deployment Changes
