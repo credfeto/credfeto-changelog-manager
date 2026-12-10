@@ -11,13 +11,8 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
-- Changelog lint, fix, add and insert reject or replace dashes, smart quotes, hidden characters - #444
 ### Fixed
-- ServerHost now restores Console.Out when RunAsync finishes - #426
-- Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
 ### Changed
-- Mcp project targets linux-x64 only so restore skips other platforms' runtime packs
-- SDK - Updated DotNet SDK to 11.0.101
 ### Deprecated
 ### Removed
 ### Deployment Changes
@@ -25,6 +20,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 <!--
 Releases that have at least been deployed to staging, BUT NOT necessarily released to live.  Changes should be moved from [Unreleased] into here as they are merged into the appropriate release branch
 -->
+
+## [1.10.222] - 2026-12-10
+### Added
+- Changelog lint, fix, add and insert reject or replace dashes, smart quotes, hidden characters - #444
+### Fixed
+- ServerHost now restores Console.Out when RunAsync finishes - #426
+- Test fixtures use consistent encoding and ToLocalEndLine normalises all line endings - #427
+### Changed
+- Mcp project targets linux-x64 only so restore skips other platforms' runtime packs
+- SDK - Updated DotNet SDK to 11.0.101
 
 ## [1.10.221] - 2026-11-27
 ### Added
