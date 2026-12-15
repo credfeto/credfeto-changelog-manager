@@ -11,6 +11,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ## [Unreleased]
 ### Security
 ### Added
+- Property-based tests (CsCheck) for changelog parsing, serialising and linting
 ### Fixed
 - Set persist-credentials: false on repo-owned actions/checkout steps
 ### Changed
