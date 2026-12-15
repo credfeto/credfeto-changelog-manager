@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -112,6 +113,11 @@ public sealed class ServerHostTests : ToolTestBase
     }
 
     [Fact]
+    [SuppressMessage(
+        category: "FunFair.CodeAnalysis",
+        checkId: "FFS0041: Use ITestOutputHelper rather than System.Console in test projects",
+        Justification = "The test checks that the server puts System.Console.Out back, so it must read Console.Out itself"
+    )]
     public async Task ServerOwningStreamsRestoresConsoleOutWhenItEndsAsync()
     {
         TextWriter originalOut = Console.Out;
