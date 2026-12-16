@@ -82,25 +82,21 @@ internal static class CanonicalChangeLogRenderer
             return;
         }
 
-        lines.Add(string.Empty);
-
         foreach (CanonicalRelease release in changeLog.Releases)
         {
+            lines.Add(string.Empty);
             lines.Add(ReleaseHeader(release));
             AddSections(lines: lines, sections: release.Sections);
-            lines.Add(string.Empty);
         }
 
         if (changeLog.HasComparisonLinks)
         {
+            lines.Add(string.Empty);
+
             foreach (CanonicalRelease release in changeLog.Releases)
             {
                 lines.Add("[" + release.Version + "]: https://example.com/compare/" + release.Version);
             }
-        }
-        else
-        {
-            lines.RemoveAt(lines.Count - 1);
         }
     }
 
