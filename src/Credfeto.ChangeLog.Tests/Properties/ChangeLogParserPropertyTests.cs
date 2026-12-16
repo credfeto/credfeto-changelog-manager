@@ -50,10 +50,7 @@ public sealed class ChangeLogParserPropertyTests : TestBase, IDisposable
                     )
                 );
 
-                Assert.True(
-                    condition: PropertyChecks.IsExpectedOutcome(exception),
-                    userMessage: PropertyChecks.Describe(exception)
-                );
+                PropertyChecks.AssertExpectedOutcome(exception);
             },
             writeLine: this._output.WriteLine,
             iter: ITERATIONS

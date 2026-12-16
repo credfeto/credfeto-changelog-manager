@@ -57,10 +57,7 @@ public sealed class ChangeLogLinterPropertyTests : LoggingFolderCleanupTestBase,
                     )
                 );
 
-                Assert.True(
-                    condition: PropertyChecks.IsExpectedOutcome(exception),
-                    userMessage: PropertyChecks.Describe(exception)
-                );
+                PropertyChecks.AssertExpectedOutcome(exception);
             },
             writeLine: this._output.WriteLine,
             iter: ITERATIONS
