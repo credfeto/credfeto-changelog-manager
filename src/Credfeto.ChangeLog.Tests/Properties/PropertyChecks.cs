@@ -42,7 +42,9 @@ internal static class PropertyChecks
         );
     }
 
-    // Runs the action under the case timeout and asserts it either succeeds or fails with a domain exception
+    // Runs the action under the case timeout and asserts it either succeeds or fails with a domain exception.
+    // The library reports invalid input with its own exception types; anything else (including a
+    // TimeoutException from RunWithTimeoutAsync) is an unexpected failure.
     public static async Task AssertCompletesWithExpectedOutcomeAsync(
         Func<Task> action,
         CancellationToken cancellationToken
@@ -52,23 +54,16 @@ internal static class PropertyChecks
             RunWithTimeoutAsync(action: action, cancellationToken: cancellationToken)
         );
 
-        AssertExpectedOutcome(exception);
+        Assert.True(
+            condition: exception is null || IsDomainException(exception),
+            userMessage: exception?.ToString() ?? "no exception"
+        );
     }
 
     private static Task RunWithTimeoutAsync(Func<Task> action, CancellationToken cancellationToken)
     {
         return Task.Run(function: action, cancellationToken: cancellationToken)
             .WaitAsync(timeout: CaseTimeout, cancellationToken: cancellationToken);
-    }
-
-    // The library reports invalid input with its own exception types; anything else (including a
-    // TimeoutException from RunWithTimeoutAsync) is an unexpected failure.
-    private static void AssertExpectedOutcome(Exception? exception)
-    {
-        Assert.True(
-            condition: exception is null || IsDomainException(exception),
-            userMessage: exception?.ToString() ?? "no exception"
-        );
     }
 
     public static bool IsDomainException(Exception exception)
