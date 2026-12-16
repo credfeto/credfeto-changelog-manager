@@ -50,12 +50,7 @@ internal static class CanonicalChangeLogRenderer
     public static string ExpectedReleaseNotes(CanonicalRelease release)
     {
         List<string> lines = [];
-
-        foreach (CanonicalSection section in release.Sections)
-        {
-            lines.Add("### " + section.Name);
-            lines.AddRange(section.Entries);
-        }
+        AddSections(lines: lines, sections: release.Sections);
 
         return string.Join(separator: Environment.NewLine, values: lines);
     }
