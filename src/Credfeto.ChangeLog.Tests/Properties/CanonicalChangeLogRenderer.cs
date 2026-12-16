@@ -2,25 +2,24 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Credfeto.ChangeLog.Constants;
+using Credfeto.ChangeLog.Tests.TestHelpers;
 
 namespace Credfeto.ChangeLog.Tests.Properties;
 
 internal static class CanonicalChangeLogRenderer
 {
-    public const string UnreleasedHeader = "## [Unreleased]";
-
     public static IReadOnlyList<string> ToLines(CanonicalChangeLog changeLog)
     {
         // In document order
         List<string> lines =
         [
-            "# Changelog",
+            "# " + ChangeLogTestHelper.EnglishLanguage.DocumentTitle,
             "All notable changes to this project will be documented in this file.",
             string.Empty,
             TemplateFile.PreambleLine1,
             TemplateFile.PreambleLine2,
             string.Empty,
-            UnreleasedHeader,
+            ChangeLogTestHelper.EnglishLanguage.UnreleasedHeader,
         ];
 
         AddSections(lines: lines, sections: changeLog.Unreleased);
