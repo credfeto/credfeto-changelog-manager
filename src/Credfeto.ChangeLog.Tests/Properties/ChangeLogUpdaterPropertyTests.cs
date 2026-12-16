@@ -173,9 +173,11 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         );
 
         Assert.Equal(expected: once, actual: twice);
+        Assert.NotNull(twice);
 
-        ChangeLogDocument ensured = await this.LoadAsync(
-            changeLogFileName: changeLogFileName,
+        ChangeLogDocument ensured = await this._parser.ParseAsync(
+            content: twice,
+            language: ChangeLogTestHelper.EnglishLanguage,
             cancellationToken: cancellationToken
         );
         Assert.NotNull(ensured.Unreleased);
