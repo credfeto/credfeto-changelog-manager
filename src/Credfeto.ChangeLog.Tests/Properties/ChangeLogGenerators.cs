@@ -14,11 +14,6 @@ internal static class ChangeLogGenerators
     // Every separator the parser splits on, plus "\r\r" which it reads as two line breaks; sorted by length, then ordinal
     private static readonly string[] LineEndings = ["\n", "\r", "\n\r", "\r\n", "\r\r"];
 
-    // The English section order, which the serialiser keeps for released sections
-    private static readonly ImmutableArray<string> ReleaseSectionNames = ChangeLogTestHelper
-        .EnglishLanguage
-        .SectionOrder;
-
     // The English section order, then names the language does not know about
     private static readonly string[] UnreleasedSectionNames =
     [
@@ -135,8 +130,8 @@ internal static class ChangeLogGenerators
         Gen<CanonicalRelease> releaseDetail = Gen.Select(
             ReleaseDate,
             Gen.Bool,
-            Gen.Bool.Array[ReleaseSectionNames.Length],
-            Entry.Array[1, 3].Array[ReleaseSectionNames.Length],
+            Gen.Bool.Array[ChangeLogTestHelper.EnglishLanguage.SectionOrder.Length],
+            Entry.Array[1, 3].Array[ChangeLogTestHelper.EnglishLanguage.SectionOrder.Length],
             (date, yanked, present, entries) =>
                 new CanonicalRelease(
                     Version: string.Empty,
@@ -184,8 +179,11 @@ internal static class ChangeLogGenerators
     {
         return
         [
-            .. ReleaseSectionNames
-                .Select((name, index) => (Name: name, Present: present[index], Entries: entries[index]))
+            // The English section order, which the serialiser keeps for released sections
+            .. ChangeLogTestHelper
+                .EnglishLanguage.SectionOrder.Select(
+                    (name, index) => (Name: name, Present: present[index], Entries: entries[index])
+                )
                 .Where(section => section.Present)
                 .Select(section => new CanonicalSection(Name: section.Name, Entries: [.. section.Entries])),
         ];
