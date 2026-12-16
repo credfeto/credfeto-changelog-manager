@@ -45,19 +45,15 @@ public sealed class ChangeLogLinterPropertyTests : LoggingFolderCleanupTestBase,
                     cancellationToken: cancellationTokenSource.Token
                 );
 
-                Exception? exception = await Record.ExceptionAsync(() =>
-                    PropertyChecks.RunWithTimeoutAsync(
-                        action: async () =>
-                            await linter.LintAsync(
-                                changeLogFileName: changeLogFileName,
-                                language: ChangeLogTestHelper.EnglishLanguage,
-                                cancellationToken: cancellationTokenSource.Token
-                            ),
-                        cancellationToken: cancellationTokenSource.Token
-                    )
+                await PropertyChecks.AssertCompletesWithExpectedOutcomeAsync(
+                    action: async () =>
+                        await linter.LintAsync(
+                            changeLogFileName: changeLogFileName,
+                            language: ChangeLogTestHelper.EnglishLanguage,
+                            cancellationToken: cancellationTokenSource.Token
+                        ),
+                    cancellationToken: cancellationTokenSource.Token
                 );
-
-                PropertyChecks.AssertExpectedOutcome(exception);
             },
             writeLine: this._output.WriteLine,
             iter: ITERATIONS

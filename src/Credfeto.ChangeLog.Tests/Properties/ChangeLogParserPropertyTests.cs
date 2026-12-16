@@ -38,19 +38,15 @@ public sealed class ChangeLogParserPropertyTests : TestBase, IDisposable
         await ChangeLogGenerators.ArbitraryText.SampleAsync(
             assert: async text =>
             {
-                Exception? exception = await Record.ExceptionAsync(() =>
-                    PropertyChecks.RunWithTimeoutAsync(
-                        action: async () =>
-                            await parser.ParseAsync(
-                                content: text,
-                                language: ChangeLogTestHelper.EnglishLanguage,
-                                cancellationToken: cancellationTokenSource.Token
-                            ),
-                        cancellationToken: cancellationTokenSource.Token
-                    )
+                await PropertyChecks.AssertCompletesWithExpectedOutcomeAsync(
+                    action: async () =>
+                        await parser.ParseAsync(
+                            content: text,
+                            language: ChangeLogTestHelper.EnglishLanguage,
+                            cancellationToken: cancellationTokenSource.Token
+                        ),
+                    cancellationToken: cancellationTokenSource.Token
                 );
-
-                PropertyChecks.AssertExpectedOutcome(exception);
             },
             writeLine: this._output.WriteLine,
             iter: ITERATIONS
