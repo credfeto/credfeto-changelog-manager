@@ -1,0 +1,62 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Credfeto.ChangeLog.Tests.TestHelpers;
+using CsCheck;
+using FunFair.Test.Common;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace Credfeto.ChangeLog.Tests.Properties;
+
+public sealed class ChangeLogLinterPropertyTests : LoggingFolderCleanupTestBase, IDisposable
+{
+    private const long ITERATIONS = 500;
+
+    private readonly ITestOutputHelper _output;
+    private readonly ServiceProvider _serviceProvider;
+
+    public ChangeLogLinterPropertyTests(ITestOutputHelper output)
+        : base(output)
+    {
+        this._output = output;
+        ServiceCollection services = new();
+        services.AddChangeLog();
+        this._serviceProvider = services.BuildServiceProvider();
+    }
+
+    public void Dispose()
+    {
+        this._serviceProvider.Dispose();
+    }
+
+    [Fact]
+    public async Task LintNeverThrowsAnUnexpectedExceptionOrHangsForAnyInputAsync()
+    {
+        using CancellationTokenSource cancellationTokenSource = new();
+        IChangeLogLinter linter = this._serviceProvider.GetRequiredService<IChangeLogLinter>();
+
+        await ChangeLogGenerators.ArbitraryText.SampleAsync(
+            assert: async text =>
+            {
+                string changeLogFileName = await PropertyChecks.WriteChangeLogAsync(
+                    folder: this.TempFolder,
+                    text: text,
+                    cancellationToken: cancellationTokenSource.Token
+                );
+
+                await PropertyChecks.AssertCompletesWithExpectedOutcomeAsync(
+                    action: async () =>
+                        await linter.LintAsync(
+                            changeLogFileName: changeLogFileName,
+                            language: ChangeLogTestHelper.EnglishLanguage,
+                            cancellationToken: cancellationTokenSource.Token
+                        ),
+                    cancellationToken: cancellationTokenSource.Token
+                );
+            },
+            writeLine: this._output.WriteLine,
+            iter: ITERATIONS
+        );
+    }
+}
