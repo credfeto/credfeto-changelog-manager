@@ -214,16 +214,9 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
     }
 
     // Input the library rejects with one of its own exceptions has nothing to check.
-    private static async ValueTask<ChangeLogDocument?> TryParseAsync(string text)
+    private static ValueTask<ChangeLogDocument?> TryParseAsync(string text)
     {
-        try
-        {
-            return await ChangeLogTestHelper.ParseAsync(content: text);
-        }
-        catch (Exception exception) when (PropertyChecks.IsDomainException(exception))
-        {
-            return null;
-        }
+        return PropertyChecks.TryAsync(() => ChangeLogTestHelper.ParseAsync(content: text));
     }
 
     // Input the library rejects with one of its own exceptions has no sections to ensure.

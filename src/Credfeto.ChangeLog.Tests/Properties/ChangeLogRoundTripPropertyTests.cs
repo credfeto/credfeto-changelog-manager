@@ -91,17 +91,13 @@ public sealed class ChangeLogRoundTripPropertyTests : TestBase
     }
 
     // Input the library rejects with one of its own exceptions has nothing to round-trip.
-    private static async ValueTask<string?> TryNormaliseAsync(string text)
+    private static ValueTask<string?> TryNormaliseAsync(string text)
     {
-        try
+        return PropertyChecks.TryAsync(async () =>
         {
             ChangeLogDocument parsed = await ChangeLogTestHelper.ParseAsync(content: text);
 
             return await ChangeLogTestHelper.SerialiseAsync(document: parsed);
-        }
-        catch (Exception exception) when (PropertyChecks.IsDomainException(exception))
-        {
-            return null;
-        }
+        });
     }
 }

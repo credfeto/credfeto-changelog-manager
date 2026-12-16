@@ -66,6 +66,20 @@ internal static class PropertyChecks
             .WaitAsync(timeout: CaseTimeout, cancellationToken: cancellationToken);
     }
 
+    // Input the library rejects with one of its own exceptions yields null (nothing to check)
+    public static async ValueTask<T?> TryAsync<T>(Func<ValueTask<T>> action)
+        where T : class
+    {
+        try
+        {
+            return await action();
+        }
+        catch (Exception exception) when (IsDomainException(exception))
+        {
+            return null;
+        }
+    }
+
     public static bool IsDomainException(Exception exception)
     {
         return StringComparer.Ordinal.Equals(x: exception.GetType().Namespace, y: DomainExceptionNamespace);
