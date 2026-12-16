@@ -56,7 +56,8 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
             assert: async sample =>
             {
                 string sectionName = sample.Model.Unreleased[sample.SectionKey % sample.Model.Unreleased.Length].Name;
-                string changeLogFileName = await this.WriteChangeLogAsync(
+                string changeLogFileName = await PropertyChecks.WriteChangeLogAsync(
+                    folder: this.TempFolder,
                     text: sample.Text,
                     cancellationToken: cancellationTokenSource.Token
                 );
@@ -144,7 +145,11 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         CancellationToken cancellationToken
     )
     {
-        string changeLogFileName = await this.WriteChangeLogAsync(text: text, cancellationToken: cancellationToken);
+        string changeLogFileName = await PropertyChecks.WriteChangeLogAsync(
+            folder: this.TempFolder,
+            text: text,
+            cancellationToken: cancellationToken
+        );
 
         string? once = await this.TryEnsureUnreleasedSectionsAsync(
             changeLogFileName: changeLogFileName,
@@ -245,19 +250,6 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
             encoding: Encoding.UTF8,
             cancellationToken: cancellationToken
         );
-    }
-
-    private async ValueTask<string> WriteChangeLogAsync(string text, CancellationToken cancellationToken)
-    {
-        string changeLogFileName = Path.Combine(this.TempFolder, $"{Guid.NewGuid():N}.md");
-        await File.WriteAllTextAsync(
-            path: changeLogFileName,
-            contents: text,
-            encoding: Encoding.UTF8,
-            cancellationToken: cancellationToken
-        );
-
-        return changeLogFileName;
     }
 
     private async ValueTask AssertUnreleasedSectionContainsEntryAsync(

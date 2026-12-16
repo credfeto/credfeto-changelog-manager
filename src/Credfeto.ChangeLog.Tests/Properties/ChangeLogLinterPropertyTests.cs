@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Tests.TestHelpers;
@@ -41,11 +39,9 @@ public sealed class ChangeLogLinterPropertyTests : LoggingFolderCleanupTestBase,
         await ChangeLogGenerators.ArbitraryText.SampleAsync(
             assert: async text =>
             {
-                string changeLogFileName = Path.Combine(this.TempFolder, $"{Guid.NewGuid():N}.md");
-                await File.WriteAllTextAsync(
-                    path: changeLogFileName,
-                    contents: text,
-                    encoding: Encoding.UTF8,
+                string changeLogFileName = await PropertyChecks.WriteChangeLogAsync(
+                    folder: this.TempFolder,
+                    text: text,
                     cancellationToken: cancellationTokenSource.Token
                 );
 

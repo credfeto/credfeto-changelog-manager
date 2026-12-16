@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Exceptions;
@@ -11,6 +13,24 @@ internal static class PropertyChecks
     private static readonly TimeSpan CaseTimeout = TimeSpan.FromSeconds(10);
 
     private static readonly string? DomainExceptionNamespace = typeof(InvalidChangeLogException).Namespace;
+
+    // Writes the text to a new, uniquely named changelog file in the folder and returns its path
+    public static async ValueTask<string> WriteChangeLogAsync(
+        string folder,
+        string text,
+        CancellationToken cancellationToken
+    )
+    {
+        string changeLogFileName = Path.Combine(folder, $"{Guid.NewGuid():N}.md");
+        await File.WriteAllTextAsync(
+            path: changeLogFileName,
+            contents: text,
+            encoding: Encoding.UTF8,
+            cancellationToken: cancellationToken
+        );
+
+        return changeLogFileName;
+    }
 
     public static Task RunWithTimeoutAsync(Func<Task> action, CancellationToken cancellationToken)
     {
