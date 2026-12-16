@@ -33,6 +33,15 @@ internal static class PropertyChecks
         return changeLogFileName;
     }
 
+    public static Task<string> ReadChangeLogAsync(string changeLogFileName, CancellationToken cancellationToken)
+    {
+        return File.ReadAllTextAsync(
+            path: changeLogFileName,
+            encoding: Encoding.UTF8,
+            cancellationToken: cancellationToken
+        );
+    }
+
     public static Task RunWithTimeoutAsync(Func<Task> action, CancellationToken cancellationToken)
     {
         return Task.Run(function: action, cancellationToken: cancellationToken)

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Models;
@@ -85,9 +83,8 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
                     cancellationToken: cancellationTokenSource.Token
                 );
 
-                string restored = await File.ReadAllTextAsync(
-                    path: changeLogFileName,
-                    encoding: Encoding.UTF8,
+                string restored = await PropertyChecks.ReadChangeLogAsync(
+                    changeLogFileName: changeLogFileName,
                     cancellationToken: cancellationTokenSource.Token
                 );
                 Assert.Equal(expected: sample.Text, actual: restored);
@@ -245,9 +242,8 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
             return null;
         }
 
-        return await File.ReadAllTextAsync(
-            path: changeLogFileName,
-            encoding: Encoding.UTF8,
+        return await PropertyChecks.ReadChangeLogAsync(
+            changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
     }
@@ -275,9 +271,8 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
 
     private async ValueTask<ChangeLogDocument> LoadAsync(string changeLogFileName, CancellationToken cancellationToken)
     {
-        string text = await File.ReadAllTextAsync(
-            path: changeLogFileName,
-            encoding: Encoding.UTF8,
+        string text = await PropertyChecks.ReadChangeLogAsync(
+            changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
 
