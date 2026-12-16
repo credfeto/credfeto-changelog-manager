@@ -187,7 +187,8 @@ public sealed class ChangeLogChecker : IChangeLogChecker
 
     private static string ExtractPatchDetails(string patch)
     {
-        List<string> lines = [.. patch.SplitToLines()];
+        // Git terminates patch lines with '\n' only; any other '\r' is content within a line, so never split on it
+        List<string> lines = [.. Array.ConvertAll(array: patch.Split('\n'), converter: StripTrailingCarriageReturn)];
 
         RemoveLastLineIfBlank(lines);
 
@@ -213,6 +214,11 @@ public sealed class ChangeLogChecker : IChangeLogChecker
 
         foreach (string line in lines.Skip(lastHunk + 1))
         {
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
             if (line[0] == '+')
             {
                 after.Add(line[1..]);
@@ -228,6 +234,11 @@ public sealed class ChangeLogChecker : IChangeLogChecker
         }
 
         return (before, after);
+    }
+
+    private static string StripTrailingCarriageReturn(string line)
+    {
+        return line is [.., '\r'] ? line[..^1] : line;
     }
 
     private static void RemoveLastLineIfBlank(List<string> lines)

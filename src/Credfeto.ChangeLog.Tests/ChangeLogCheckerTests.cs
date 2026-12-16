@@ -282,6 +282,86 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
     }
 
     [Fact]
+    public async Task ChangeLogModifiedInReleaseSectionReturnsTrueWhenUnreleasedLineContainsConsecutiveCarriageReturns()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        byte[] changeLogBytes = Encoding.UTF8.GetBytes(CHANGE_LOG_WITH_RELEASES);
+        (string changeLogPath, string originBranchName, Repository repo) =
+            await GitRepositoryHelpers.CreateRepoWithOriginBranchAsync(
+                this.TempFolder,
+                changeLogBytes,
+                cancellationToken
+            );
+
+        using (repo)
+        {
+            // A "\r\r" inside a line used to split the patch into an empty line, which made CompareHunk throw
+            string updatedChangeLog = CHANGE_LOG_WITH_RELEASES.Replace(
+                oldValue: "- Some unreleased item",
+                newValue: "- Some\r\runreleased item",
+                comparisonType: StringComparison.Ordinal
+            );
+
+            await File.WriteAllTextAsync(changeLogPath, updatedChangeLog, FixtureEncoding, cancellationToken);
+            Commands.Stage(repo, changeLogPath);
+            Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
+            repo.Commit("Add carriage returns to unreleased item", author, author);
+        }
+
+        bool result = await this._checker.ChangeLogModifiedInReleaseSectionAsync(
+            changeLogFileName: changeLogPath,
+            originBranchName: originBranchName,
+            language: this._language,
+            cancellationToken: cancellationToken
+        );
+
+        Assert.True(
+            result,
+            userMessage: "Expected true when only an unreleased line was changed to contain consecutive carriage returns"
+        );
+    }
+
+    [Fact]
+    public async Task ChangeLogModifiedInReleaseSectionReturnsFalseWhenReleaseLineGainsTextAfterLoneCarriageReturn()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        byte[] changeLogBytes = Encoding.UTF8.GetBytes(CHANGE_LOG_WITH_RELEASES);
+        (string changeLogPath, string originBranchName, Repository repo) =
+            await GitRepositoryHelpers.CreateRepoWithOriginBranchAsync(
+                this.TempFolder,
+                changeLogBytes,
+                cancellationToken
+            );
+
+        using (repo)
+        {
+            // A lone "\r" is content within a patch line: text after it must not be split off and ignored
+            string updatedChangeLog = CHANGE_LOG_WITH_RELEASES.Replace(
+                oldValue: "- First release item",
+                newValue: "- First release item\rSneaked in text",
+                comparisonType: StringComparison.Ordinal
+            );
+
+            await File.WriteAllTextAsync(changeLogPath, updatedChangeLog, FixtureEncoding, cancellationToken);
+            Commands.Stage(repo, changeLogPath);
+            Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
+            repo.Commit("Modify release line after a carriage return", author, author);
+        }
+
+        bool result = await this._checker.ChangeLogModifiedInReleaseSectionAsync(
+            changeLogFileName: changeLogPath,
+            originBranchName: originBranchName,
+            language: this._language,
+            cancellationToken: cancellationToken
+        );
+
+        Assert.False(
+            result,
+            userMessage: "Expected false when a release line was changed by adding text after a lone carriage return"
+        );
+    }
+
+    [Fact]
     public async Task ChangeLogModifiedInReleaseSectionReturnsTrueWhenUnreleasedItemRemoved()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
