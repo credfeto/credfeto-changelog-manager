@@ -220,28 +220,24 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
     }
 
     // Input the library rejects with one of its own exceptions has no sections to ensure.
-    private async ValueTask<string?> TryEnsureUnreleasedSectionsAsync(
+    private ValueTask<string?> TryEnsureUnreleasedSectionsAsync(
         string changeLogFileName,
         CancellationToken cancellationToken
     )
     {
-        try
+        return PropertyChecks.TryAsync(async () =>
         {
             await this._updater.EnsureUnreleasedSectionsAsync(
                 changeLogFileName: changeLogFileName,
                 language: ChangeLogTestHelper.EnglishLanguage,
                 cancellationToken: cancellationToken
             );
-        }
-        catch (Exception exception) when (PropertyChecks.IsDomainException(exception))
-        {
-            return null;
-        }
 
-        return await PropertyChecks.ReadChangeLogAsync(
-            changeLogFileName: changeLogFileName,
-            cancellationToken: cancellationToken
-        );
+            return await PropertyChecks.ReadChangeLogAsync(
+                changeLogFileName: changeLogFileName,
+                cancellationToken: cancellationToken
+            );
+        });
     }
 
     private static async ValueTask AssertUnreleasedSectionContainsEntryAsync(
@@ -251,10 +247,11 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         CancellationToken cancellationToken
     )
     {
-        ChangeLogDocument document = await LoadAsync(
+        string text = await PropertyChecks.ReadChangeLogAsync(
             changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
+        ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(content: text);
         Assert.NotNull(document.Unreleased);
         Assert.Contains(
             expected: "- " + message,
@@ -263,18 +260,5 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
                 .Entries,
             comparer: StringComparer.Ordinal
         );
-    }
-
-    private static async ValueTask<ChangeLogDocument> LoadAsync(
-        string changeLogFileName,
-        CancellationToken cancellationToken
-    )
-    {
-        string text = await PropertyChecks.ReadChangeLogAsync(
-            changeLogFileName: changeLogFileName,
-            cancellationToken: cancellationToken
-        );
-
-        return await ChangeLogTestHelper.ParseAsync(content: text);
     }
 }
