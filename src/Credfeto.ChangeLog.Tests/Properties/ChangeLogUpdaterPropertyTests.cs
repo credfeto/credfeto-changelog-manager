@@ -140,6 +140,13 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         CancellationToken cancellationToken
     )
     {
+        ChangeLogDocument? original = await TryParseAsync(text);
+
+        if (original is null || LastSectionAfterReorderingEndsInABlankLineBeforeARelease(original))
+        {
+            return (Checked: false, HadReleases: false);
+        }
+
         string changeLogFileName = await PropertyChecks.WriteChangeLogAsync(
             folder: this.TempFolder,
             text: text,
@@ -152,13 +159,6 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         );
 
         if (once is null)
-        {
-            return (Checked: false, HadReleases: false);
-        }
-
-        ChangeLogDocument original = await ChangeLogTestHelper.ParseAsync(content: text);
-
-        if (LastSectionAfterReorderingEndsInABlankLineBeforeARelease(original))
         {
             return (Checked: false, HadReleases: false);
         }
@@ -211,6 +211,19 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
                 .LastOrDefault();
 
         return lastEntry is not null && string.IsNullOrWhiteSpace(lastEntry);
+    }
+
+    // Input the library rejects with one of its own exceptions has nothing to check.
+    private static async ValueTask<ChangeLogDocument?> TryParseAsync(string text)
+    {
+        try
+        {
+            return await ChangeLogTestHelper.ParseAsync(content: text);
+        }
+        catch (Exception exception) when (PropertyChecks.IsDomainException(exception))
+        {
+            return null;
+        }
     }
 
     // Input the library rejects with one of its own exceptions has no sections to ensure.
