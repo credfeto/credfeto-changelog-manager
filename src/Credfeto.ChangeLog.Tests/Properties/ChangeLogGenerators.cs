@@ -44,8 +44,10 @@ internal static class ChangeLogGenerators
             .Array[1, 6]
             .Select(words => "- " + string.Join(separator: ' ', value: words));
 
-    private static Gen<string> VersionText { get; } =
-        Gen.Select(Gen.Int[0, 9], Gen.Int[0, 20], Gen.Int[0, 50], FormatVersion);
+    private static Gen<(int Major, int Minor, int Build)> VersionParts { get; } =
+        Gen.Select(Gen.Int[0, 9], Gen.Int[0, 20], Gen.Int[0, 50]);
+
+    private static Gen<string> VersionText { get; } = VersionParts.Select(FormatVersion);
 
     private static Gen<string> IsoDate { get; } =
         Gen.Select(Gen.Int[2000, 2030], Gen.Int[1, 12], Gen.Int[1, 28], (year, month, day) =>
@@ -83,9 +85,9 @@ internal static class ChangeLogGenerators
             (model, CanonicalChangeLogRenderer.Render(lines: CanonicalChangeLogRenderer.ToLines(model), ending: ending))
         );
 
-    private static string FormatVersion(int major, int minor, int build)
+    private static string FormatVersion((int Major, int Minor, int Build) version)
     {
-        return string.Create(CultureInfo.InvariantCulture, $"{major}.{minor}.{build}");
+        return string.Create(CultureInfo.InvariantCulture, $"{version.Major}.{version.Minor}.{version.Build}");
     }
 
     private static Gen<string> BuildShapedLine()
@@ -144,11 +146,7 @@ internal static class ChangeLogGenerators
                 )
         );
 
-        Gen<(int Major, int Minor, int Build)[]> versions = Gen.Select(
-            Gen.Int[0, 9],
-            Gen.Int[0, 20],
-            Gen.Int[0, 50]
-        ).Array[0, MAX_RELEASES];
+        Gen<(int Major, int Minor, int Build)[]> versions = VersionParts.Array[0, MAX_RELEASES];
 
         return Gen.Select(
             unreleased,
@@ -203,13 +201,7 @@ internal static class ChangeLogGenerators
             .. versions
                 .Distinct()
                 .OrderDescending()
-                .Select(
-                    (version, index) =>
-                        details[index] with
-                        {
-                            Version = FormatVersion(major: version.Major, minor: version.Minor, build: version.Build),
-                        }
-                ),
+                .Select((version, index) => details[index] with { Version = FormatVersion(version) }),
         ];
     }
 }
