@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
+using Credfeto.ChangeLog.Tests.TestHelpers;
 using CsCheck;
 
 namespace Credfeto.ChangeLog.Tests.Properties;
@@ -13,21 +14,18 @@ internal static class ChangeLogGenerators
     // Every separator the parser splits on, plus "\r\r" which it reads as two line breaks; sorted by length, then ordinal
     private static readonly string[] LineEndings = ["\n", "\r", "\n\r", "\r\n", "\r\r"];
 
-    // The English section order, which the serialiser keeps for released sections.
-    // Declared before UnreleasedSectionNames, which static initialisation order requires.
-    private static readonly string[] ReleaseSectionNames =
-    [
-        "Security",
-        "Added",
-        "Fixed",
-        "Changed",
-        "Deprecated",
-        "Removed",
-        "Deployment Changes",
-    ];
+    // The English section order, which the serialiser keeps for released sections
+    private static readonly ImmutableArray<string> ReleaseSectionNames = ChangeLogTestHelper
+        .EnglishLanguage
+        .SectionOrder;
 
     // The English section order, then names the language does not know about
-    private static readonly string[] UnreleasedSectionNames = [.. ReleaseSectionNames, "Notes", "Misc"];
+    private static readonly string[] UnreleasedSectionNames =
+    [
+        .. ChangeLogTestHelper.EnglishLanguage.SectionOrder,
+        "Notes",
+        "Misc",
+    ];
 
     // Characters that make up changelog structure, so random text often forms headings, links and comments
     private const string SINGLE_LINE_STRUCTURAL_CHARACTERS = "\t !#-.0123456789:<>?ADUY[]abcdelnrs";
