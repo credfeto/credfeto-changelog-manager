@@ -17,7 +17,6 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
     private const long ITERATIONS = 200;
 
     private readonly ITestOutputHelper _output;
-    private readonly IChangeLogParser _parser;
     private readonly ServiceProvider _serviceProvider;
     private readonly IChangeLogUpdater _updater;
 
@@ -28,7 +27,6 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         ServiceCollection services = new();
         services.AddChangeLog();
         this._serviceProvider = services.BuildServiceProvider();
-        this._parser = this._serviceProvider.GetRequiredService<IChangeLogParser>();
         this._updater = this._serviceProvider.GetRequiredService<IChangeLogUpdater>();
     }
 
@@ -68,7 +66,7 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
                     cancellationToken: cancellationTokenSource.Token
                 );
 
-                await this.AssertUnreleasedSectionContainsEntryAsync(
+                await AssertUnreleasedSectionContainsEntryAsync(
                     changeLogFileName: changeLogFileName,
                     sectionName: sectionName,
                     message: sample.Message,
@@ -158,11 +156,7 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
             return (Checked: false, HadReleases: false);
         }
 
-        ChangeLogDocument original = await this._parser.ParseAsync(
-            content: text,
-            language: ChangeLogTestHelper.EnglishLanguage,
-            cancellationToken: cancellationToken
-        );
+        ChangeLogDocument original = await ChangeLogTestHelper.ParseAsync(content: text);
 
         if (LastSectionAfterReorderingEndsInABlankLineBeforeARelease(original))
         {
@@ -177,11 +171,7 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         Assert.Equal(expected: once, actual: twice);
         Assert.NotNull(twice);
 
-        ChangeLogDocument ensured = await this._parser.ParseAsync(
-            content: twice,
-            language: ChangeLogTestHelper.EnglishLanguage,
-            cancellationToken: cancellationToken
-        );
+        ChangeLogDocument ensured = await ChangeLogTestHelper.ParseAsync(content: twice);
         Assert.NotNull(ensured.Unreleased);
         Assert.Equal(
             expected: ChangeLogTestHelper.EnglishLanguage.SectionOrder,
@@ -248,14 +238,14 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         );
     }
 
-    private async ValueTask AssertUnreleasedSectionContainsEntryAsync(
+    private static async ValueTask AssertUnreleasedSectionContainsEntryAsync(
         string changeLogFileName,
         string sectionName,
         string message,
         CancellationToken cancellationToken
     )
     {
-        ChangeLogDocument document = await this.LoadAsync(
+        ChangeLogDocument document = await LoadAsync(
             changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
@@ -269,17 +259,16 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         );
     }
 
-    private async ValueTask<ChangeLogDocument> LoadAsync(string changeLogFileName, CancellationToken cancellationToken)
+    private static async ValueTask<ChangeLogDocument> LoadAsync(
+        string changeLogFileName,
+        CancellationToken cancellationToken
+    )
     {
         string text = await PropertyChecks.ReadChangeLogAsync(
             changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
 
-        return await this._parser.ParseAsync(
-            content: text,
-            language: ChangeLogTestHelper.EnglishLanguage,
-            cancellationToken: cancellationToken
-        );
+        return await ChangeLogTestHelper.ParseAsync(content: text);
     }
 }
