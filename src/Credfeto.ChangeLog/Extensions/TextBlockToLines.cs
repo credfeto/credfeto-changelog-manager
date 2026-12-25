@@ -15,6 +15,47 @@ public static class TextBlockToLines
         return value.Split(separator: LineSeparators, options: StringSplitOptions.None);
     }
 
+    public static int ToGitLineNumber(this string value, int lineNumber)
+    {
+        ReadOnlySpan<char> text = value.AsSpan();
+        int lineBreaks = 0;
+        int newLines = 0;
+        int index = 0;
+
+        // Walks the breaks in the same separator precedence as SplitToLines; git counts only those holding a "\n"
+        while (lineBreaks < lineNumber - 1 && index < text.Length)
+        {
+            ReadOnlySpan<char> remaining = text[index..];
+
+            if (
+                remaining.StartsWith(WindowsLineEnding, StringComparison.Ordinal)
+                || remaining.StartsWith("\n\r", StringComparison.Ordinal)
+            )
+            {
+                ++lineBreaks;
+                ++newLines;
+                index += 2;
+            }
+            else if (remaining[0] == '\n')
+            {
+                ++lineBreaks;
+                ++newLines;
+                ++index;
+            }
+            else
+            {
+                if (remaining[0] == '\r')
+                {
+                    ++lineBreaks;
+                }
+
+                ++index;
+            }
+        }
+
+        return newLines + 1;
+    }
+
     public static string LinesToText(this IEnumerable<string> lines)
     {
         return string.Join(separator: Environment.NewLine, values: lines).Trim();
