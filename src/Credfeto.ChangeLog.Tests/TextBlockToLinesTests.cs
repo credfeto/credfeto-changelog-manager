@@ -26,6 +26,24 @@ public sealed class TextBlockToLinesTests : TestBase
     }
 
     [Theory]
+    [InlineData("a", 1, 1)]
+    [InlineData("a\nb\nc", 3, 3)]
+    [InlineData("a\r\nb\r\nc", 3, 3)]
+    [InlineData("a\rb\nc", 3, 2)]
+    [InlineData("a\r\rb", 3, 1)]
+    [InlineData("a\n\rb\nc", 3, 3)]
+    [InlineData("a\r\n\rb", 3, 2)]
+    [InlineData("a\n\r\nb", 3, 3)]
+    [InlineData("a\rb", 2, 1)]
+    [InlineData("a\nb", 5, 2)]
+    public static void ToGitLineNumberCountsOnlyNewLines(string value, int lineNumber, int expected)
+    {
+        int result = value.ToGitLineNumber(lineNumber);
+
+        Assert.Equal(expected: expected, actual: result);
+    }
+
+    [Theory]
     [InlineData("a\r\nb", "\r\n")]
     [InlineData("a\nb", "\n")]
     [InlineData("a\rb", "\n")]

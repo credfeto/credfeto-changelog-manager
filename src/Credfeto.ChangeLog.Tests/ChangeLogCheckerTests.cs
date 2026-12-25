@@ -590,6 +590,49 @@ public sealed class ChangeLogCheckerTests : LoggingFolderCleanupTestBase, IDispo
     }
 
     [Fact]
+    public async Task ChangeLogModifiedInReleaseSectionReturnsFalseWhenReleaseHeaderModifiedAfterLoneCarriageReturn()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        // The lone "\r" splits a line for the parser but not for git, so the release heading is git line 5 but
+        // parser line 7; the edit must be measured against git's numbering
+        const string INITIAL_CHANGE_LOG =
+            "# Changelog\r\r## [Unreleased]\n### Added\n- Item\n\n## [1.0.0] - 2024-01-01\n### Added\n- First\n\n## [0.0.0] - Project created\n";
+        (string changeLogPath, string originBranchName, Repository repo) =
+            await GitRepositoryHelpers.CreateRepoWithOriginBranchAsync(
+                this.TempFolder,
+                Encoding.UTF8.GetBytes(INITIAL_CHANGE_LOG),
+                cancellationToken
+            );
+
+        using (repo)
+        {
+            string updatedChangeLog = INITIAL_CHANGE_LOG.Replace(
+                oldValue: "## [1.0.0] - 2024-01-01",
+                newValue: "## [1.0.0] - 2024-01-02",
+                comparisonType: StringComparison.Ordinal
+            );
+
+            await File.WriteAllBytesAsync(changeLogPath, Encoding.UTF8.GetBytes(updatedChangeLog), cancellationToken);
+            Commands.Stage(repo, changeLogPath);
+            Signature author = new("Test User", "test@example.com", MockDateTimeSources.Past.GetUtcNow());
+            repo.Commit("Modify release header after a lone carriage return", author, author);
+        }
+
+        bool result = await this._checker.ChangeLogModifiedInReleaseSectionAsync(
+            changeLogFileName: changeLogPath,
+            originBranchName: originBranchName,
+            language: this._language,
+            cancellationToken: cancellationToken
+        );
+
+        Assert.False(
+            result,
+            userMessage: "Expected false when the release header line is edited in a changelog with a lone carriage return before it"
+        );
+    }
+
+    [Fact]
     public async Task ChangeLogModifiedInReleaseSectionReturnsFalseWhenLineDeletedImmediatelyAfterReleaseHeader()
     {
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;

@@ -17,6 +17,12 @@ internal static class ChangeLogStorageMock
         storage.ReturnsForAll<ValueTask<ChangeLogDocument>>(_ => ValueTask.FromResult(document));
     }
 
+    // LoadTextAsync is the only IChangeLogStorage member that returns ValueTask<string>.
+    public static void MockLoadText(IChangeLogStorage storage, string content)
+    {
+        storage.ReturnsForAll<ValueTask<string>>(_ => ValueTask.FromResult(content));
+    }
+
     // SaveAsync needs no setup: an unconfigured substitute returns default(ValueTask), which is
     // already completed. The saved document is read back from the substitute's received calls.
     public static ChangeLogDocument? LastSavedDocument(IChangeLogStorage storage)
