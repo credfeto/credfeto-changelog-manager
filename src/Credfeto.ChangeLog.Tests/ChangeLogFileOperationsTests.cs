@@ -90,6 +90,27 @@ public sealed class ChangeLogFileOperationsTests : LoggingFolderCleanupTestBase,
         Assert.Equal(expected: 13, actual: result);
     }
 
+    [Theory]
+    [InlineData("# Changelog\r\r## [Unreleased]\n### Added\n- Item\n\n## [1.0.0] - 2024-01-01\n- First", 5)]
+    [InlineData("# Changelog\n\r## [Unreleased]\n### Added\n- Item\n\n## [1.0.0] - 2024-01-01\n- First", 6)]
+    [InlineData("# Changelog\r\n\r## [Unreleased]\r\n### Added\r\n- Item\r\n\r\n## [1.0.0] - 2024-01-01\r\n- First", 6)]
+    [InlineData("# Changelog\n\r\n## [Unreleased]\n### Added\n- Item\n\n## [1.0.0] - 2024-01-01\n- First", 7)]
+    public async Task FindFirstReleaseVersionPositionUsesGitLineNumberingAsync(string changeLog, int expected)
+    {
+        using CancellationTokenSource cancellationTokenSource = new();
+        string fileName = await this.CreateTempFileAsync(changeLog, cancellationTokenSource.Token);
+
+        IChangeLogReader reader = this._serviceProvider.GetRequiredService<IChangeLogReader>();
+
+        int? result = await reader.FindFirstReleaseVersionPositionAsync(
+            changeLogFileName: fileName,
+            language: this._language,
+            cancellationToken: cancellationTokenSource.Token
+        );
+
+        Assert.Equal(expected: expected, actual: result);
+    }
+
     [Fact]
     public async Task LintFileAsyncReadsChangeLogFromDisk()
     {

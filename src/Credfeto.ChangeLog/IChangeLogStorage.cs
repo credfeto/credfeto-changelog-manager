@@ -12,6 +12,8 @@ public interface IChangeLogStorage
         CancellationToken cancellationToken
     );
 
+    ValueTask<string> LoadTextAsync(string changeLogFileName, CancellationToken cancellationToken);
+
     ValueTask SaveAsync(
         string changeLogFileName,
         ChangeLogDocument document,

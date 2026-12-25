@@ -70,16 +70,35 @@ public sealed class ChangeLogServiceMockTests : TestBase
     {
         using CancellationTokenSource cancellationTokenSource = new();
 
-        const string changeLog = """
-            # Changelog
+        // The lone "\r" is a line break to the parser but not to git, so the release heading is on git line 4
+        const string changeLog =
+            "# Changelog\r\r## [Unreleased]\n### Added\n\n## [1.0.0] - 2024-01-01\n### Added\n- First release";
 
-            ## [Unreleased]
-            ### Added
+        ChangeLogDocument document = await ParseAsync(changeLog);
+        IChangeLogStorage storage = GetSubstitute<IChangeLogStorage>();
+        ChangeLogStorageMock.MockLoad(storage: storage, document: document);
+        ChangeLogStorageMock.MockLoadText(storage: storage, content: changeLog);
 
-            ## [1.0.0] - 2024-01-01
-            ### Added
-            - First release
-            """;
+        ChangeLogReader reader = new(storage);
+
+        int? result = await reader.FindFirstReleaseVersionPositionAsync(
+            changeLogFileName: "CHANGELOG.md",
+            language: Language,
+            cancellationToken: cancellationTokenSource.Token
+        );
+
+        Assert.Equal(expected: 4, actual: result);
+
+        await storage.Received(1).LoadAsync("CHANGELOG.md", Arg.Any<ChangeLogLanguage>(), Arg.Any<CancellationToken>());
+        await storage.Received(1).LoadTextAsync("CHANGELOG.md", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ReaderFindFirstReleaseVersionPositionDoesNotLoadTextWhenThereAreNoReleases()
+    {
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        const string changeLog = "# Changelog\n\n## [Unreleased]\n### Added\n- Item";
 
         ChangeLogDocument document = await ParseAsync(changeLog);
         IChangeLogStorage storage = GetSubstitute<IChangeLogStorage>();
@@ -93,10 +112,9 @@ public sealed class ChangeLogServiceMockTests : TestBase
             cancellationToken: cancellationTokenSource.Token
         );
 
-        Assert.NotNull(result);
-        Assert.Equal(expected: document.Releases[0].LineNumber, actual: result.Value);
+        Assert.Null(result);
 
-        await storage.Received(1).LoadAsync("CHANGELOG.md", Arg.Any<ChangeLogLanguage>(), Arg.Any<CancellationToken>());
+        await storage.DidNotReceive().LoadTextAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
     // ─── ChangeLogFixer ───────────────────────────────────────────────────────────

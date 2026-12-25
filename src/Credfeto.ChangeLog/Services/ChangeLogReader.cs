@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Constants;
+using Credfeto.ChangeLog.Extensions;
 using Credfeto.ChangeLog.Models;
 
 namespace Credfeto.ChangeLog.Services;
@@ -45,7 +46,18 @@ public sealed class ChangeLogReader : IChangeLogReader
             cancellationToken: cancellationToken
         );
 
-        return document.Releases.IsEmpty ? null : document.Releases[0].LineNumber;
+        if (document.Releases.IsEmpty)
+        {
+            return null;
+        }
+
+        // Release line numbers count every break SplitToLines makes, but git's hunk headers count only "\n"
+        string content = await this._storage.LoadTextAsync(
+            changeLogFileName: changeLogFileName,
+            cancellationToken: cancellationToken
+        );
+
+        return content.ToGitLineNumber(document.Releases[0].LineNumber);
     }
 
     public static string ExtractReleaseNotes(ChangeLogDocument document, string version)

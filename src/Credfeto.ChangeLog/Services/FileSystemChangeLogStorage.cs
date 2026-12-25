@@ -25,9 +25,8 @@ public sealed class FileSystemChangeLogStorage : IChangeLogStorage
         CancellationToken cancellationToken
     )
     {
-        string content = await File.ReadAllTextAsync(
-            path: changeLogFileName,
-            encoding: Encoding.UTF8,
+        string content = await this.LoadTextAsync(
+            changeLogFileName: changeLogFileName,
             cancellationToken: cancellationToken
         );
 
@@ -35,6 +34,17 @@ public sealed class FileSystemChangeLogStorage : IChangeLogStorage
             content: content,
             language: language,
             cancellationToken: cancellationToken
+        );
+    }
+
+    public ValueTask<string> LoadTextAsync(string changeLogFileName, CancellationToken cancellationToken)
+    {
+        return new(
+            File.ReadAllTextAsync(
+                path: changeLogFileName,
+                encoding: Encoding.UTF8,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
