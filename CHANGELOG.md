@@ -15,6 +15,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 ### Fixed
 - Set persist-credentials: false on repo-owned actions/checkout steps
 - Fixed ChangeLogChecker.CompareHunk throwing IndexOutOfRangeException on an empty patch line (#452)
+- First release line number now uses git line numbering (LF only) in check-insert
 ### Changed
 - Updated test and analyzer dependencies so restore no longer fails with NU1603
 ### Deprecated
