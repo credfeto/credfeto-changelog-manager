@@ -229,7 +229,7 @@ public sealed class ChangeLogChecker : IChangeLogChecker
             }
             else if (line[0] == '\\')
             {
-                // "\ No newline at end of file" — skip silently
+                // "\ No newline at end of file" - skip silently
             }
         }
 

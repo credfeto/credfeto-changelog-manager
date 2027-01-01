@@ -174,7 +174,12 @@ public sealed class ChangeLogLinter : IChangeLogLinter
         ChangeLogLanguage language
     )
     {
-        foreach (ChangeLogPreambleLine preambleLine in preambleLines)
+        // Blank lines before the first heading are kept so they round-trip, but they are not content
+        foreach (
+            ChangeLogPreambleLine preambleLine in preambleLines
+                .AsValueEnumerable()
+                .Where(p => !string.IsNullOrWhiteSpace(p.Text))
+        )
         {
             errors.Add(
                 new(
@@ -334,7 +339,7 @@ public sealed class ChangeLogLinter : IChangeLogLinter
             errors.Add(
                 new(
                     LineNumber: release.LineNumber,
-                    Message: $"Invalid version '{release.Version}' — must be a valid semver version"
+                    Message: $"Invalid version '{release.Version}' - must be a valid semver version"
                 )
             );
             return;

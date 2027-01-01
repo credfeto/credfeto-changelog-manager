@@ -15,7 +15,7 @@ namespace Credfeto.ChangeLog.Tests;
 
 public sealed class ChangeLogUpdaterProhibitedCharacterTests : LoggingFolderCleanupTestBase
 {
-    private const string MESSAGE_WITH_EM_DASH = "Fixed — thing";
+    private const string MESSAGE_WITH_EM_DASH = "Fixed \u2014 thing";
 
     private static readonly ChangeLogLanguage Language = new ChangeLogLanguageFactory().Get(
         ChangeLogLanguageFactory.English
@@ -27,7 +27,7 @@ public sealed class ChangeLogUpdaterProhibitedCharacterTests : LoggingFolderClea
     private string ChangeLogPath => Path.Combine(path1: this.TempFolder, path2: "CHANGELOG.md");
 
     [Theory]
-    [InlineData("Fixed — thing", "U+2014 EM DASH at column 7 (replace it with '-')")]
+    [InlineData("Fixed \u2014 thing", "U+2014 EM DASH at column 7 (replace it with '-')")]
     [InlineData("It’s fixed", "U+2019 RIGHT SINGLE QUOTATION MARK at column 3 (replace it with ''')")]
     [InlineData("Fixed thing", "U+00A0 NO-BREAK SPACE at column 6 (replace it with ' ')")]
     [InlineData("Fixed​thing", "U+200B ZERO WIDTH SPACE at column 6 (remove it)")]

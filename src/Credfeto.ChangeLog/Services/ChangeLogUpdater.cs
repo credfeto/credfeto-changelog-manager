@@ -192,13 +192,8 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
     {
         ChangeLogUnreleased unreleased = RequireUnreleased(document);
         ChangeLogSection section = RequireSection(unreleased: unreleased, type: type);
-        string prefix = "- " + message;
-        ImmutableArray<string> filtered =
-        [
-            .. section
-                .Entries.AsValueEnumerable()
-                .Where(e => !e.StartsWith(value: prefix, comparisonType: StringComparison.Ordinal)),
-        ];
+        string entry = "- " + message;
+        ImmutableArray<string> filtered = [.. section.Entries.AsValueEnumerable().Where(e => !e.EqualsOrdinal(entry))];
         ChangeLogSection updated = section with { Entries = filtered };
         return ReplaceSection(document: document, unreleased: unreleased, updated: updated);
     }
@@ -247,7 +242,40 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
             sections: unreleased.Sections,
             sectionOrder: language.SectionOrder
         );
-        return document with { Unreleased = unreleased with { Sections = ordered } };
+        ChangeLogUnreleased reordered = MoveTrailingBlanksOfLastSectionToTrailer(
+            unreleased with
+            {
+                Sections = ordered,
+            }
+        );
+        return document with { Unreleased = reordered };
+    }
+
+    // The parser keeps the gap after the last section in the trailer, which is the only gap the serialiser
+    // normalises before a release; reordering can make a section whose entries end in blank lines the last one.
+    private static ChangeLogUnreleased MoveTrailingBlanksOfLastSectionToTrailer(ChangeLogUnreleased unreleased)
+    {
+        if (unreleased.Sections.IsEmpty)
+        {
+            return unreleased;
+        }
+
+        int lastIndex = unreleased.Sections.Length - 1;
+        ChangeLogSection last = unreleased.Sections[lastIndex];
+        int blanks = last.Entries.CountTrailingBlankLines();
+
+        if (blanks == 0)
+        {
+            return unreleased;
+        }
+
+        int end = last.Entries.Length - blanks;
+        return unreleased with
+        {
+            Sections = unreleased.Sections.SetItem(index: lastIndex, last with { Entries = last.Entries[..end] }),
+            TrailingLines = [.. last.Entries[end..], .. unreleased.TrailingLines],
+            TrailingLinesStartLineNumber = unreleased.TrailingLinesStartLineNumber - blanks,
+        };
     }
 
     private async ValueTask<ChangeLogDocument> LoadOrCreateAsync(
@@ -274,26 +302,22 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
             ?? throw new InvalidChangeLogException("Could not find [Unreleased] section of file");
     }
 
+    // Sections that differ only in case are one section, so their entries are merged in the order they appear
+    // and ReplaceSection writes them back as a single section.
     private static ChangeLogSection RequireSection(ChangeLogUnreleased unreleased, string type)
     {
-        int idx = FindSectionIndex(sections: unreleased.Sections, name: type);
+        ChangeLogSection? merged = null;
 
-        return idx >= 0
-            ? unreleased.Sections[idx]
-            : throw new InvalidChangeLogException($"Could not find {type} heading");
-    }
-
-    private static int FindSectionIndex(in ImmutableArray<ChangeLogSection> sections, string name)
-    {
-        for (int i = 0; i < sections.Length; i++)
+        foreach (
+            ChangeLogSection section in unreleased
+                .Sections.AsValueEnumerable()
+                .Where(s => s.Name.EqualsOrdinalIgnoreCase(type))
+        )
         {
-            if (sections[i].Name.EqualsOrdinalIgnoreCase(name))
-            {
-                return i;
-            }
+            merged = merged is null ? section : ChangeLogSerialiser.MergeSections(first: merged, second: section);
         }
 
-        return -1;
+        return merged ?? throw new InvalidChangeLogException($"Could not find {type} heading");
     }
 
     private static ChangeLogSection InsertEntry(ChangeLogSection section, string entry)
@@ -322,11 +346,28 @@ public sealed class ChangeLogUpdater : IChangeLogUpdater
         ChangeLogSection updated
     )
     {
-        ImmutableArray<ChangeLogSection> sections =
-        [
-            .. unreleased.Sections.Select(s => s.Name.EqualsOrdinal(updated.Name) ? updated : s),
-        ];
-        return document with { Unreleased = unreleased with { Sections = sections } };
+        ImmutableArray<ChangeLogSection>.Builder sections = ImmutableArray.CreateBuilder<ChangeLogSection>(
+            unreleased.Sections.Length
+        );
+        bool replaced = false;
+
+        foreach (ChangeLogSection section in unreleased.Sections)
+        {
+            if (!section.Name.EqualsOrdinalIgnoreCase(updated.Name))
+            {
+                sections.Add(section);
+            }
+            else if (!replaced)
+            {
+                sections.Add(updated);
+                replaced = true;
+            }
+        }
+
+        return document with
+        {
+            Unreleased = unreleased with { Sections = sections.ToImmutable() },
+        };
     }
 
     private static void ValidateVersionNotExists(in ImmutableArray<ChangeLogRelease> releases, string version)

@@ -10,18 +10,18 @@ Files within the `Credfeto.ChangeLog` project must be placed in the appropriate 
 
 Public-facing static classes that form the library's API surface:
 
-- `ChangeLogChecker` — checks changelog content against branch/git state
-- `ChangeLogDetector` — detects changelog files in a working directory
-- `ChangeLogFixer` — fixes formatting issues in a changelog
-- `ChangeLogLinter` — lints changelog content and returns `LintError` results
-- `ChangeLogReader` — reads structured data from a changelog
-- `ChangeLogUpdater` — adds, removes, and promotes changelog entries
+- `ChangeLogChecker` - checks changelog content against branch/git state
+- `ChangeLogDetector` - detects changelog files in a working directory
+- `ChangeLogFixer` - fixes formatting issues in a changelog
+- `ChangeLogLinter` - lints changelog content and returns `LintError` results
+- `ChangeLogReader` - reads structured data from a changelog
+- `ChangeLogUpdater` - adds, removes, and promotes changelog entries
 
 `AssemblySettings.cs` also lives at the root.
 
 ### `Exceptions/`
 
-All custom exception types. Every class must inherit (directly or indirectly) from `Exception`. No logic — throw-site helpers go in `Helpers/Throws.cs`.
+All custom exception types. Every class must inherit (directly or indirectly) from `Exception`. No logic - throw-site helpers go in `Helpers/Throws.cs`.
 
 Examples: `BranchMissingException`, `InvalidChangeLogException`, `ReleaseAlreadyExistsException`.
 
@@ -37,7 +37,7 @@ Internal static utility classes that are not extension methods. Permitted conten
 
 Examples: `CommonRegex`, `Constants`, `GitRepository`, `RegexSettings`, `RegexTimeouts`, `Throws`, `SourceGenerated`.
 
-Classes here must not depend on anything in `Services/` — they are lower-level utilities.
+Classes here must not depend on anything in `Services/` - they are lower-level utilities.
 
 ### `Models/`
 

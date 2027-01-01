@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -142,7 +141,7 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
     {
         ChangeLogDocument? original = await TryParseAsync(text);
 
-        if (original is null || LastSectionAfterReorderingEndsInABlankLineBeforeARelease(original))
+        if (original is null)
         {
             return (Checked: false, HadReleases: false);
         }
@@ -182,35 +181,6 @@ public sealed class ChangeLogUpdaterPropertyTests : LoggingFolderCleanupTestBase
         );
 
         return (Checked: true, HadReleases: !original.Releases.IsEmpty);
-    }
-
-    // Excluded production bug: the serialiser normalises the gap before the first release only from the unreleased
-    // trailer, so when reordering moves a section whose entries end in a blank line to the end, the first pass writes
-    // two blank lines before the release and the second pass collapses them to one.
-    // Reordering puts the language's sections first and then the unknown ones in the order they first appear.
-    private static bool LastSectionAfterReorderingEndsInABlankLineBeforeARelease(ChangeLogDocument document)
-    {
-        if (document.Unreleased is null || document.Releases.IsEmpty)
-        {
-            return false;
-        }
-
-        ImmutableArray<string> sectionOrder = ChangeLogTestHelper.EnglishLanguage.SectionOrder;
-        ChangeLogSection? lastUnknown = document
-            .Unreleased.Sections.Where(section => !sectionOrder.Contains(section.Name, StringComparer.Ordinal))
-            .DistinctBy(section => section.Name, StringComparer.Ordinal)
-            .LastOrDefault();
-
-        string? lastEntry = lastUnknown is not null
-            ? lastUnknown.Entries.LastOrDefault()
-            : document
-                .Unreleased.Sections.Where(section =>
-                    StringComparer.Ordinal.Equals(x: section.Name, y: sectionOrder[^1])
-                )
-                .SelectMany(section => section.Entries)
-                .LastOrDefault();
-
-        return lastEntry is not null && string.IsNullOrWhiteSpace(lastEntry);
     }
 
     // Input the library rejects with one of its own exceptions has nothing to check.
