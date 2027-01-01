@@ -16,6 +16,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Set persist-credentials: false on repo-owned actions/checkout steps
 - Fixed ChangeLogChecker.CompareHunk throwing IndexOutOfRangeException on an empty patch line (#452)
 - First release is found correctly when lone CR line endings precede its heading (#460)
+- Fixed changelog updater/parser edge-case defects found by property tests (#458)
 ### Changed
 - Updated test and analyzer dependencies so restore no longer fails with NU1603
 ### Deprecated
