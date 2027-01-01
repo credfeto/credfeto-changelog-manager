@@ -16,9 +16,16 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Set persist-credentials: false on repo-owned actions/checkout steps
 - Fixed ChangeLogChecker.CompareHunk throwing IndexOutOfRangeException on an empty patch line (#452)
 - First release is found correctly when lone CR line endings precede its heading (#460)
-- Fixed changelog updater/parser edge-case defects found by property tests (#458)
+- EnsureUnreleasedSections is now idempotent, so repeated updates no longer change the file (#458)
+- RemoveEntry only removes exact matches, so similar entries are no longer deleted by mistake (#458)
+- ReplaceSection merges duplicate and case-different sections instead of duplicating them (#458)
+- Duplicate unknown sections no longer discard their entries when the changelog is updated (#458)
+- A stray ### heading before the first release no longer corrupts the parsed changelog (#458)
+- Changelogs with mixed line endings are parsed and updated correctly (#458)
+- Blank lines after ## [Unreleased] are handled correctly instead of shifting entries (#458)
 ### Changed
 - Updated test and analyzer dependencies so restore no longer fails with NU1603
+- Em and en dashes are replaced with plain ASCII punctuation in source, messages and tests (#458)
 ### Deprecated
 ### Removed
 ### Deployment Changes
