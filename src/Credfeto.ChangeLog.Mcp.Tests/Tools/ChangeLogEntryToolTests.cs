@@ -36,12 +36,30 @@ public sealed class ChangeLogEntryToolTests : ToolTestBase
 
         await this.CallSuccessfullyAsync(
             name: "changelog_remove",
-            arguments: [Text("changelog", CHANGELOG), Text("type", "Added"), Text("message", "A new")]
+            arguments: [Text("changelog", CHANGELOG), Text("type", "Added"), Text("message", "A new feature")]
         );
 
         string content = await this.ReadChangeLogAsync();
         Assert.DoesNotContain(
             expectedSubstring: "A new feature",
+            actualString: content,
+            comparisonType: StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public async Task RemoveWithOnlyThePrefixOfAnEntryLeavesTheEntryAsync()
+    {
+        await this.AddEntryAsync(type: "Added", message: "A new feature");
+
+        await this.CallSuccessfullyAsync(
+            name: "changelog_remove",
+            arguments: [Text("changelog", CHANGELOG), Text("type", "Added"), Text("message", "A new")]
+        );
+
+        string content = await this.ReadChangeLogAsync();
+        Assert.Contains(
+            expectedSubstring: "- A new feature",
             actualString: content,
             comparisonType: StringComparison.Ordinal
         );
@@ -135,7 +153,7 @@ public sealed class ChangeLogEntryToolTests : ToolTestBase
     }
 
     [Theory]
-    [InlineData("Fixed — thing", "U+2014 EM DASH at column 7 (replace it with '-')")]
+    [InlineData("Fixed \u2014 thing", "U+2014 EM DASH at column 7 (replace it with '-')")]
     [InlineData("Fixed‮thing", "U+202E RIGHT-TO-LEFT OVERRIDE at column 6 (remove it)")]
     public async Task AddAnEntryWithAProhibitedCharacterIsAnErrorAndLeavesTheFileUnchangedAsync(
         string message,

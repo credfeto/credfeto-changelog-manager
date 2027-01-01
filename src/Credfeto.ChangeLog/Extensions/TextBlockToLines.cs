@@ -8,7 +8,8 @@ public static class TextBlockToLines
     private const string WindowsLineEnding = "\r\n";
     private const string UnixLineEnding = "\n";
 
-    private static readonly string[] LineSeparators = [WindowsLineEnding, "\n\r", UnixLineEnding, "\r"];
+    // Longest first, so "\r\n" is one break; "\n\r" is not a line ending, so it is a "\n" break then a "\r" break
+    private static readonly string[] LineSeparators = [WindowsLineEnding, UnixLineEnding, "\r"];
 
     public static IReadOnlyList<string> SplitToLines(this string value)
     {
@@ -27,10 +28,7 @@ public static class TextBlockToLines
         {
             ReadOnlySpan<char> remaining = text[index..];
 
-            if (
-                remaining.StartsWith(WindowsLineEnding, StringComparison.Ordinal)
-                || remaining.StartsWith("\n\r", StringComparison.Ordinal)
-            )
+            if (remaining.StartsWith(WindowsLineEnding, StringComparison.Ordinal))
             {
                 ++lineBreaks;
                 ++newLines;

@@ -12,7 +12,7 @@ public sealed class MoveTrailingBlanksBenchmarkTests : LoggingTestBase
     // Baseline measured after replacing the per-blank Insert(0, ...)/RemoveAt loop with a
     // count-then-copy-then-RemoveRange pass in ChangeLogParser.MoveTrailingBlanks (issue #254).
     // Allocations are unaffected by this change (both approaches only allocate on List<T> backing-array
-    // growth) — this baseline guards against allocation regressions, not the CPU-time win, which was
+    // growth); this baseline guards against allocation regressions, not the CPU-time win, which was
     // measured separately: ParseAsync over a 200-trailing-blank-line fixture averaged ~13.5us/op after
     // the fix vs ~18.3us/op before it (BenchmarkDotNet SimpleJob, allocations identical at ~24.5KB/op
     // in both cases; the benchmarks now run [InProcess]).

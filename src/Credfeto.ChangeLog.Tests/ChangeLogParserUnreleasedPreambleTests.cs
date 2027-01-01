@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading.Tasks;
 using Credfeto.ChangeLog.Models;
+using Credfeto.ChangeLog.Services;
 using Credfeto.ChangeLog.Tests.TestHelpers;
 using FunFair.Test.Common;
 using Xunit;
@@ -49,7 +53,7 @@ public sealed class ChangeLogParserUnreleasedPreambleTests : TestBase
     }
 
     [Fact]
-    public async Task ParseIgnoresBlankLinesBeforeFirstHeadingAsync()
+    public async Task ParseKeepsBlankLinesBeforeFirstHeadingAsync()
     {
         const string changeLog = """
             # Changelog
@@ -64,7 +68,101 @@ public sealed class ChangeLogParserUnreleasedPreambleTests : TestBase
 
         ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(changeLog);
 
-        Assert.Empty(document.Unreleased?.PreambleLines ?? []);
+        ChangeLogPreambleLine preambleLine = Assert.Single(document.Unreleased?.PreambleLines ?? []);
+        Assert.Equal(expected: 4, actual: preambleLine.LineNumber);
+        Assert.Equal(expected: string.Empty, actual: preambleLine.Text);
+    }
+
+    [Fact]
+    public async Task RoundTripKeepsBlankLinesBeforeFirstHeadingAsync()
+    {
+        const string changeLog = """
+            # Changelog
+
+            ## [Unreleased]
+
+            ### Added
+            - Banana
+
+            ## [0.0.0] - Project created
+            """;
+
+        ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(changeLog);
+        string serialised = await ChangeLogTestHelper.SerialiseAsync(document);
+
+        Assert.Equal(expected: changeLog.ToLocalEndLine(), actual: serialised);
+    }
+
+    [Fact]
+    public async Task ParseKeepsBlankLinesBetweenContentBeforeFirstHeadingAsync()
+    {
+        const string changeLog = """
+            # Changelog
+
+            ## [Unreleased]
+            - one
+
+            - two
+            ### Added
+            - Banana
+
+            ## [0.0.0] - Project created
+            """;
+
+        ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(changeLog);
+
+        Assert.Equal(
+            expected: ["- one", "", "- two"],
+            actual: (document.Unreleased?.PreambleLines ?? []).Select(p => p.Text),
+            comparer: StringComparer.Ordinal
+        );
+    }
+
+    [Fact]
+    public async Task BlankLinesBeforeFirstHeadingAreNotLintedAsContentAsync()
+    {
+        const string changeLog = """
+            # Changelog
+
+            ## [Unreleased]
+
+            ### Added
+            - Banana
+
+            ## [0.0.0] - Project created
+            """;
+
+        ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(changeLog);
+        IReadOnlyList<LintError> errors = ChangeLogLinter.Lint(
+            document: document,
+            language: ChangeLogTestHelper.EnglishLanguage
+        );
+
+        Assert.DoesNotContain(errors, e =>
+            e.Message.StartsWith(value: "Unexpected content", comparisonType: StringComparison.Ordinal)
+        );
+    }
+
+    [Fact]
+    public async Task BlankLinesBeforeFirstHeadingAreNotInReleaseNotesAsync()
+    {
+        const string changeLog = """
+            # Changelog
+
+            ## [Unreleased]
+
+            - TBD
+
+            ### Added
+            - Banana
+
+            ## [0.0.0] - Project created
+            """;
+
+        ChangeLogDocument document = await ChangeLogTestHelper.ParseAsync(changeLog);
+        string notes = ChangeLogReader.ExtractReleaseNotes(document: document, version: string.Empty);
+
+        Assert.Equal(expected: "- TBD\n### Added\n- Banana".ToLocalEndLine(), actual: notes);
     }
 
     [Fact]

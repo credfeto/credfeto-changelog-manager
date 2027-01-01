@@ -125,18 +125,22 @@ public sealed class ChangeLogSerialiser : IChangeLogSerialiser
         {
             result.Add(
                 byName.TryGetValue(name, out ChangeLogSection? existing)
-                    ? existing
+                    ? existing with
+                    {
+                        Name = name,
+                    }
                     : new(Name: name, LineNumber: 0, Entries: [])
             );
         }
 
-        AddUnknownSections(sections: sections, sectionOrder: sectionOrder, result: result);
+        AddUnknownSections(sections: sections, sectionOrder: sectionOrder, byName: byName, result: result);
         return [.. result];
     }
 
+    // Keyed case-insensitively, as the updater finds sections, so sections that differ only in case are merged
     private static Dictionary<string, ChangeLogSection> BuildSectionMap(in ImmutableArray<ChangeLogSection> sections)
     {
-        Dictionary<string, ChangeLogSection> map = [with(System.StringComparer.Ordinal)];
+        Dictionary<string, ChangeLogSection> map = [with(System.StringComparer.OrdinalIgnoreCase)];
 
         foreach (ChangeLogSection section in sections)
         {
@@ -153,20 +157,22 @@ public sealed class ChangeLogSerialiser : IChangeLogSerialiser
         return map;
     }
 
-    private static ChangeLogSection MergeSections(ChangeLogSection first, ChangeLogSection second) =>
+    internal static ChangeLogSection MergeSections(ChangeLogSection first, ChangeLogSection second) =>
         first with
         {
             Entries = [.. first.Entries, .. second.Entries],
         };
 
+    // Each unknown section is added once, where it first appears, holding the entries of every section of that name
     private static void AddUnknownSections(
         in ImmutableArray<ChangeLogSection> sections,
         in ImmutableArray<string> sectionOrder,
+        Dictionary<string, ChangeLogSection> byName,
         List<ChangeLogSection> result
     )
     {
-        HashSet<string> known = new(sectionOrder, System.StringComparer.Ordinal);
-        HashSet<string> added = [with(System.StringComparer.Ordinal)];
+        HashSet<string> known = new(sectionOrder, System.StringComparer.OrdinalIgnoreCase);
+        HashSet<string> added = [with(System.StringComparer.OrdinalIgnoreCase)];
 
         foreach (
             ChangeLogSection section in sections
@@ -174,7 +180,7 @@ public sealed class ChangeLogSerialiser : IChangeLogSerialiser
                 .Where(s => !known.Contains(s.Name) && added.Add(s.Name))
         )
         {
-            result.Add(section);
+            result.Add(byName[section.Name]);
         }
     }
 }

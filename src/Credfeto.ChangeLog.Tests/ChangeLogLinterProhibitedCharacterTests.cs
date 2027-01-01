@@ -263,7 +263,7 @@ public sealed class ChangeLogLinterProhibitedCharacterTests : TestBase
     public static async Task EveryOccurrenceIsReportedWithItsColumnAsync()
     {
         // A surrogate pair counts as two columns, as an editor using UTF-16 would show it.
-        const string entry = "- ‘a’ \U0001F600—b";
+        const string entry = "- ‘a’ \U0001F600\u2014b";
 
         IReadOnlyList<LintError> errors = await LintAsync(ChangeLog(unreleased: entry, released: PLAIN_RELEASED));
 
@@ -307,8 +307,8 @@ public sealed class ChangeLogLinterProhibitedCharacterTests : TestBase
     public static async Task FixReplacesFixableCharactersInEverySectionAsync()
     {
         string changeLog = ChangeLog(
-            unreleased: "- “Smart” quotes… and ‘dashes’ – here",
-            released: "- Old entry — with−minus"
+            unreleased: "- “Smart” quotes… and ‘dashes’ \u2013 here",
+            released: "- Old entry \u2014 with−minus"
         );
 
         string serialised = await FixAsync(changeLog);
@@ -352,7 +352,7 @@ public sealed class ChangeLogLinterProhibitedCharacterTests : TestBase
     [Fact]
     public static async Task FixReplacesOnlyTheFixableCharactersOnAMixedLineAsync()
     {
-        string changeLog = ChangeLog(unreleased: "- a—b​c", released: PLAIN_RELEASED);
+        string changeLog = ChangeLog(unreleased: "- a\u2014b​c", released: PLAIN_RELEASED);
 
         string serialised = await FixAsync(changeLog);
         IReadOnlyList<LintError> errors = await LintAsync(serialised);

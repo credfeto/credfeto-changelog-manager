@@ -60,7 +60,7 @@ public sealed class ProgramProhibitedCharacterTests : TestBase
     }
 
     [Theory]
-    [InlineData("Fixed — thing")]
+    [InlineData("Fixed \u2014 thing")]
     [InlineData("Fixed​thing")]
     [InlineData("Fixed‮thing")]
     public static async Task Main_AddEntryWithAProhibitedCharacter_ReturnsErrorAndLeavesTheFileUnchangedAsync(
@@ -95,7 +95,7 @@ public sealed class ProgramProhibitedCharacterTests : TestBase
 
     [Theory]
     [InlineData(PLAIN_UNRELEASED, PLAIN_RELEASED, 0)]
-    [InlineData("- Feature – one", PLAIN_RELEASED, 1)]
+    [InlineData("- Feature \u2013 one", PLAIN_RELEASED, 1)]
     [InlineData(PLAIN_UNRELEASED, "- Initial release", 1)]
     [InlineData(PLAIN_UNRELEASED, "- Initial⁦release", 1)]
     public static async Task Main_Lint_FailsOnlyWhenAnEntryHasAProhibitedCharacterAsync(
@@ -122,7 +122,7 @@ public sealed class ProgramProhibitedCharacterTests : TestBase
     public static async Task Main_LintWithFix_ReplacesFixableCharactersAndPassesAsync()
     {
         string tempFile = await CreateTempChangeLogAsync(
-            ChangeLog(unreleased: "- “Feature” – one…", released: "- Initial release")
+            ChangeLog(unreleased: "- “Feature” \u2013 one…", released: "- Initial release")
         );
 
         try

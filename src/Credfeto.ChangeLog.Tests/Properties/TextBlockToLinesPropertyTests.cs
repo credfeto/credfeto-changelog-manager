@@ -47,7 +47,8 @@ public sealed class TextBlockToLinesPropertyTests : TestBase
         );
     }
 
-    // Returns the text and the offset at which each SplitToLines line starts; "\r\r" is two breaks with an empty line between
+    // Returns the text and the offset at which each SplitToLines line starts; every two-character ending except "\r\n"
+    // ("\n\r" and "\r\r") is two breaks with an empty line between
     private static (string Text, int[] LineStarts) Build(string[] lines, string[] endings)
     {
         StringBuilder text = new();
@@ -60,11 +61,11 @@ public sealed class TextBlockToLinesPropertyTests : TestBase
             {
                 string ending = endings[index - 1];
 
-                if (ending.Length == 2 && ending[0] == '\r' && ending[1] == '\r')
+                if (ending.Length == 2 && !(ending[0] == '\r' && ending[1] == '\n'))
                 {
-                    text.Append('\r');
+                    text.Append(ending[0]);
                     lineStarts[lineCount++] = text.Length;
-                    text.Append('\r');
+                    text.Append(ending[1]);
                 }
                 else
                 {

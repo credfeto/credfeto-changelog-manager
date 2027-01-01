@@ -93,15 +93,12 @@ public sealed class ChangeLogParser : IChangeLogParser
     private static void MoveTrailingBlanksFromLastSection(
         List<ChangeLogSection> sections,
         List<string> trailer,
-        int blanksBeforeFirstSection
+        List<ChangeLogPreambleLine> blanksBeforeFirstSection
     )
     {
         if (sections.Count == 0)
         {
-            for (int i = 0; i < blanksBeforeFirstSection; i++)
-            {
-                trailer.Insert(index: 0, item: string.Empty);
-            }
+            trailer.InsertRange(index: 0, blanksBeforeFirstSection.ConvertAll(_ => string.Empty));
 
             return;
         }
@@ -134,12 +131,17 @@ public sealed class ChangeLogParser : IChangeLogParser
             return false;
         }
 
-        if (line.IsChangeTypeHeading())
+        // Checked before IsChangeTypeHeading, which a "### " with no name also matches
+        if (line.IsBareChangeTypeHeading())
+        {
+            state.AddPreambleLine(lineIndex: lineIndex, text: line);
+        }
+        else if (line.IsChangeTypeHeading())
         {
             state.FlushSection();
+            state.FlushBlanksBeforeFirstSection();
             state.CurrentName = line.GetChangeTypeName();
             state.CurrentSectionLine = lineIndex + 1;
-            state.BlanksBeforeFirstSection = 0;
         }
         else if (state.CurrentName is not null)
         {
@@ -147,12 +149,11 @@ public sealed class ChangeLogParser : IChangeLogParser
         }
         else if (string.IsNullOrWhiteSpace(line))
         {
-            state.BlanksBeforeFirstSection++;
+            state.BlanksBeforeFirstSection.Add(new(LineNumber: lineIndex + 1, Text: line));
         }
         else
         {
-            state.PreambleLines.Add(new(LineNumber: lineIndex + 1, Text: line));
-            state.BlanksBeforeFirstSection = 0;
+            state.AddPreambleLine(lineIndex: lineIndex, text: line);
         }
 
         return true;
@@ -292,10 +293,24 @@ public sealed class ChangeLogParser : IChangeLogParser
         public string? CurrentName { get; set; }
         public int CurrentSectionLine { get; set; }
         public List<string> CurrentEntries { get; } = [];
-        public int BlanksBeforeFirstSection { get; set; }
+
+        // Blank lines not yet known to be part of the preamble: they are the gap before the trailer if no section follows
+        public List<ChangeLogPreambleLine> BlanksBeforeFirstSection { get; } = [];
         public List<ChangeLogPreambleLine> PreambleLines { get; } = [];
         public List<ChangeLogSection> Sections { get; } = [];
         public List<string> Trailer { get; } = [];
+
+        public void AddPreambleLine(int lineIndex, string text)
+        {
+            this.FlushBlanksBeforeFirstSection();
+            this.PreambleLines.Add(new(LineNumber: lineIndex + 1, Text: text));
+        }
+
+        public void FlushBlanksBeforeFirstSection()
+        {
+            this.PreambleLines.AddRange(this.BlanksBeforeFirstSection);
+            this.BlanksBeforeFirstSection.Clear();
+        }
 
         public void FlushSection()
         {
