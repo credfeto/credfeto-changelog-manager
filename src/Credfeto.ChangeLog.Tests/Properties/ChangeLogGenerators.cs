@@ -11,7 +11,7 @@ internal static class ChangeLogGenerators
 {
     private const int MAX_RELEASES = 5;
 
-    // Every separator the parser splits on, plus "\r\r" which it reads as two line breaks; sorted by length, then ordinal
+    // Every separator the parser splits on, plus "\n\r" and "\r\r" which it reads as two line breaks; sorted by length, then ordinal
     private static readonly string[] LineEndings = ["\n", "\r", "\n\r", "\r\n", "\r\r"];
 
     // The English section order, then names the language does not know about

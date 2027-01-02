@@ -6,7 +6,8 @@ namespace Credfeto.ChangeLog.Extensions;
 
 public static class ChangeLogHeadingExtensions
 {
-    private const string CHANGE_TYPE_HEADING_PREFIX = "### ";
+    private const string BARE_CHANGE_TYPE_HEADING = "###";
+    private const string CHANGE_TYPE_HEADING_PREFIX = BARE_CHANGE_TYPE_HEADING + " ";
     private const string REFERENCE_LINK_SEPARATOR = "]: ";
 
     public static bool IsComparisonLink(this string line)
@@ -19,6 +20,12 @@ public static class ChangeLogHeadingExtensions
     public static bool IsChangeTypeHeading(this string line)
     {
         return line.StartsWith(value: CHANGE_TYPE_HEADING_PREFIX, comparisonType: StringComparison.Ordinal);
+    }
+
+    // A heading with no name is not a section, so it must never collect entries or be moved into a release
+    public static bool IsBareChangeTypeHeading(this string line)
+    {
+        return line.TrimEnd().EqualsOrdinal(BARE_CHANGE_TYPE_HEADING);
     }
 
     public static bool IsVersionHeader(this string line)

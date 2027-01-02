@@ -92,7 +92,7 @@ public sealed class ChangeLogLintToolTests : ToolTestBase
     [Fact]
     public async Task AProhibitedCharacterIsReportedAsync()
     {
-        int lineNumber = await this.WriteChangeLogWithAddedEntryAsync("- Fixed — thing");
+        int lineNumber = await this.WriteChangeLogWithAddedEntryAsync("- Fixed \u2014 thing");
 
         string text = await this.CallSuccessfullyAsync(name: "changelog_lint", arguments: [Flag("fix", value: false)]);
 
@@ -109,7 +109,7 @@ public sealed class ChangeLogLintToolTests : ToolTestBase
     [Fact]
     public async Task FixReplacesAProhibitedCharacterThatHasAnAsciiEquivalentAsync()
     {
-        await this.WriteChangeLogWithAddedEntryAsync("- Fixed — “thing”");
+        await this.WriteChangeLogWithAddedEntryAsync("- Fixed \u2014 “thing”");
 
         string text = await this.CallSuccessfullyAsync(name: "changelog_lint", arguments: [Flag("fix", value: true)]);
 

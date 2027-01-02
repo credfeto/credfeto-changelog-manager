@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Credfeto.ChangeLog.Constants;
 using Credfeto.ChangeLog.Extensions;
 using Credfeto.ChangeLog.Models;
+using ZLinq;
 
 namespace Credfeto.ChangeLog.Services;
 
@@ -108,7 +109,12 @@ public sealed class ChangeLogReader : IChangeLogReader
     {
         StringBuilder result = new();
 
-        foreach (ChangeLogPreambleLine preambleLine in preambleLines)
+        // Blank lines before the first heading are kept so they round-trip, but they are not release notes
+        foreach (
+            ChangeLogPreambleLine preambleLine in preambleLines
+                .AsValueEnumerable()
+                .Where(p => !string.IsNullOrWhiteSpace(p.Text))
+        )
         {
             result.AppendLine(preambleLine.Text);
         }
