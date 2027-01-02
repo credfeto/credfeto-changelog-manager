@@ -15,7 +15,7 @@ updates:
     commit-message:
       prefix: "[Dependencies]"
     labels:
-      - "nuget"
+      - "DotNet"
       - "dependencies"
       - "Changelog Not Required"
     allow:
